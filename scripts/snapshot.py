@@ -275,6 +275,49 @@ def scholar_img(sc):
     return sc
 
 
+SHORTS_CHANNEL = 'UC3vHW2h22WE-pNi5WJtRIjg'   # Yaqeen's YouTube channel; its Shorts-only playlist is UUSH + the rest of the id
+SPEAKER = re.compile(r'^(Dr\.|Sh\.|Imam|Ust\.?|Ustadh|Ustadha|Prof\.|Mufti)\s', re.I)
+ALIAS = {'Imam Tom': 'Tom Facchine', 'Imam Tom Facchine': 'Tom Facchine'}
+
+
+def split_short(title):
+    """'Hook line | Dr. Omar Suleiman' -> (hook line, speaker)"""
+    title = re.sub(r'\s*#\w+', '', title).strip()
+    if ' | ' in title:
+        head, tail = title.rsplit(' | ', 1)
+        tail = tail.strip()
+        if SPEAKER.match(tail) and len(tail) < 40:
+            return head.strip(), ALIAS.get(tail, tail)
+    return title, ''
+
+
+def shorts():
+    """Yaqeen's YouTube Shorts: a seed list (owner's Chrome inventory, 19 Dec 2026), plus anything already in the last
+    snapshot, plus the newest 15 from YouTube's official Shorts feed. Only id, title, speaker and date are stored."""
+    seen = {}
+    seed = pathlib.Path(__file__).with_name('shorts_seed.json')
+    if seed.exists():
+        for x in json.loads(seed.read_text(encoding='utf-8')):
+            t, a = split_short(x['title'])
+            seen[x['yt']] = dict(yt=x['yt'], t=t, a=a, date=x['date'])
+    if OUT.exists():
+        try:
+            for x in json.loads(OUT.read_text(encoding='utf-8')).get('shorts', []):
+                seen[x['yt']] = x
+        except Exception:
+            pass
+    if not QUICK:
+        feed = get(f'https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH{SHORTS_CHANNEL[2:]}')
+        for m in re.finditer(r'<entry>.*?<yt:videoId>([\w-]{11})</yt:videoId>.*?<title>(.*?)</title>.*?<published>(\d{4}-\d\d-\d\d)', feed or '', re.S):
+            import html
+            t, a = split_short(html.unescape(m.group(2)))
+            seen[m.group(1)] = dict(yt=m.group(1), t=t, a=a, date=m.group(3))
+    out = sorted(seen.values(), key=lambda x: x['date'], reverse=True)[:150]
+    for x in out:
+        x['u'] = 'https://www.youtube.com/shorts/' + x['yt']
+    return out
+
+
 def article_img(a):
     """The cover image each paper / blog page declares in its og:image tag (owner-approved exception to
     'no HTML scraping', 19 Dec 2026). Only the URL is stored, resized to 480px by Yaqeen's image host."""
@@ -328,7 +371,7 @@ def main():
     print(f'  {len(CACHE)} episodes cached from the last snapshot', file=sys.stderr)
     data = dict(
         generated=datetime.date.today().isoformat(),
-        papers=papers(), blogs=blogs(), books=books(), scholars=scholars(),
+        papers=papers(), blogs=blogs(), shorts=shorts(), books=books(), scholars=scholars(),
         infographics=[dict(t=t, u=f'{Y}/infographics/{s}', topic=tp) for t, s, tp in INFOGRAPHICS],
     )
     with ThreadPoolExecutor(WORKERS) as ex:

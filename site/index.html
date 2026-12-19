@@ -227,6 +227,9 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .reel .bgblur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(30px) brightness(.5) saturate(1.2)}
 .reel.isvid .vid{inset:auto;left:0;right:0;top:26%;aspect-ratio:16/9;height:auto;background-color:#000;cursor:pointer;z-index:2}
 .reel.isvid .vid iframe{height:100%;width:100%;top:0;left:0;transform:none}
+.reel.isvid.isshort .vid{inset:0;top:0;aspect-ratio:auto;height:100%}
+.reel.isshort .bgblur{display:none}
+.reel.isshort .vid{z-index:0}.reel.isshort .bg::after{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 42%,rgba(0,0,0,.88) 100%)}
 .reel.isvid .vid.paused::after{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/34px no-repeat}
 .reel .who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;margin-bottom:6px}
 .av{position:relative;overflow:hidden;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
@@ -439,8 +442,8 @@ const colorOf=t=>PAL[hash(t)%PAL.length];
 const TOPIC_SHORT={'Psychology & Mental Health':'Mental Health','Politics & Practical Theology':'Politics'};
 const items=[],byId={},episodes=[];let scholars=[],talks=[];
 const isArt=it=>!!it&&(it.type==='paper'||it.type==='blog');
-const KIND={series:'Series',episode:'Episode',khutbah:'Khutbah',lecture:'Lecture',paper:'Paper',blog:'Blog',book:'Free eBook',infographic:'Infographic'};
-const ACTION={blog:['Read on Yaqeen','ext'],series:['Watch on Yaqeen','play'],episode:['Watch on Yaqeen','play'],khutbah:['Watch on Yaqeen','play'],lecture:['Watch on Yaqeen','play'],paper:['Read on Yaqeen','ext'],book:['Get the free eBook','ext'],infographic:['View infographic','ext']};
+const KIND={series:'Series',episode:'Episode',khutbah:'Khutbah',lecture:'Lecture',paper:'Paper',blog:'Blog',short:'Short',book:'Free eBook',infographic:'Infographic'};
+const ACTION={blog:['Read on Yaqeen','ext'],short:['Watch on YouTube','play'],series:['Watch on Yaqeen','play'],episode:['Watch on Yaqeen','play'],khutbah:['Watch on Yaqeen','play'],lecture:['Watch on Yaqeen','play'],paper:['Read on Yaqeen','ext'],book:['Get the free eBook','ext'],infographic:['View infographic','ext']};
 // series whose index entry lists no episodes: cover from Yaqeen's own trailer on YouTube (The Mongols trailer)
 const COVER_FALLBACK={'the-mongols':'__LjF9HxIl8'};
 function buildItems(){
@@ -451,7 +454,7 @@ SNAP.series.forEach(s=>{if(!s.n){const m=/in (\d+) episodes/.exec(s.d);if(m)s.n=
   (s.eps||[]).forEach(e=>{const id='episode:'+slug(e.u);if(!byId[id]){byId[id]=Object.assign({id,type:'episode',series:sr.t},e);episodes.push(byId[id])}})});
 SNAP.khutbahs.forEach(k=>add(k.kind==='Lecture'?'lecture':'khutbah',k));
 SNAP.lectures.forEach(k=>add('lecture',k));
-(SNAP.blogs||[]).forEach(p=>add('blog',p));SNAP.papers.forEach(p=>add('paper',p));
+(SNAP.shorts||[]).forEach(x=>add('short',x));(SNAP.blogs||[]).forEach(p=>add('blog',p));SNAP.papers.forEach(p=>add('paper',p));
 SNAP.books.forEach(b=>add('book',b));
 SNAP.infographics.forEach(g=>add('infographic',g));
 scholars=SNAP.scholars;
@@ -601,7 +604,7 @@ function renderHome(){
 }
 
 /* ---------- explore ---------- */
-const CHIPS=['For you','Series','Khutbahs','eBooks','Articles','Infographics'];   // papers and infographics only appear under their own chips (and in search)
+const CHIPS=['For you','Shorts','Series','Khutbahs','eBooks','Articles','Infographics'];   // papers and infographics only appear under their own chips (and in search)
 let chip='For you',query='';
 function shuffleSeed(arr,seed){const a=arr.slice();let s=seed||1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Explore 'For you': individual episodes and talks (tap = plays), a fresh shuffle each time the app opens, plus a few eBooks.
@@ -613,6 +616,7 @@ function buildMix(seed){
   const t=shuffleSeed(talks.filter(x=>x.yt),seed+5),b=shuffleSeed(ofType('book'),seed+9),mix=[];
   for(let i=0;i<eps.length;i++){[eps[i],i%2===0?t[i/2]:null,i%4===3?b[(i-3)/4]:null].forEach(x=>x&&mix.push(x))}
   // sprinkle in articles (own images) so the feed isn't only video: one every 9 tiles
+  const shs=shuffleSeed(ofType('short'),seed+17);let q=0;for(let i=2;i<mix.length&&q<shs.length;i+=4)mix.splice(i,0,shs[q++]);
   const ar=shuffleSeed(ofType('blog').concat(ofType('paper')),seed+13);let k=0;for(let i=8;i<mix.length;i+=9)if(ar[k])mix.splice(i,0,ar[k++]);
   return mix}
 function forYouMix(){return _mix||(_mix=buildMix(_seed0))}
@@ -620,7 +624,7 @@ function extendMix(){_round++;_mix=forYouMix().concat(buildMix(_seed0+_round*131
 function reshuffleMix(){_mix=null;_round=0;_seed0=(Date.now()%233279)+1}
 function exploreItems(){
   if(query){const q=query.toLowerCase();return items.concat(episodes).filter(i=>(i.t+' '+(i.a||'')+' '+(i.topic||'')).toLowerCase().includes(q))}
-  if(chip==='Series')return ofType('series');if(chip==='Khutbahs')return talks;if(chip==='eBooks')return ofType('book');if(chip==='Infographics')return ofType('infographic');if(chip==='Articles')return ofType('blog').concat(ofType('paper'));
+  if(chip==='Shorts')return ofType('short');if(chip==='Series')return ofType('series');if(chip==='Khutbahs')return talks;if(chip==='eBooks')return ofType('book');if(chip==='Infographics')return ofType('infographic');if(chip==='Articles')return ofType('blog').concat(ofType('paper'));
   return forYouMix()
 }
 let egList=[],egShown=0,eIO,searching=false,sm={v:10,a:8};
@@ -642,8 +646,8 @@ function renderExplore(){
   renderExploreGrid();
 }
 function tileHTML(it,i){
-  const tall=it.type==='series'||it.type==='book'||(i%7===0);
-  const v=it.type==='khutbah'||it.type==='lecture'||it.type==='series'||it.type==='episode';
+  const tall=it.type==='series'||it.type==='book'||it.type==='short'||(i%7===0);
+  const v=it.type==='khutbah'||it.type==='lecture'||it.type==='series'||it.type==='episode'||it.type==='short';
   const pic=!!(it.yt||it.img||it.cv)&&it.type!=='book';
   return `<button class="tile ${tall?'tall':''}${pic?' pic':''}" data-open="${it.id}" aria-label="${esc(it.t)}">${cov(it,'--ss:'+(tall?110:80)+'px',`${v?`<span class="badge">${I.play}</span>`:''}<span class="kind">${KIND[it.type]}</span><div class="tt">${esc(it.type==='series'?short(it.t):it.t)}</div>`)}</button>`}
 function ensureEg(n){if(egList.length<n&&chip==='For you'&&!query){extendMix();egList=_mix}return Math.min(n,egList.length)}
@@ -661,7 +665,7 @@ function searchHTML(q){
   const ql=q.toLowerCase(),m=i=>(i.t+' '+(i.a||'')+' '+(i.topic||'')).toLowerCase().includes(ql);
   const sch=scholars.filter(x=>(x.t+' '+(x.role||'')).toLowerCase().includes(ql)).slice(0,12),
     ser=ofType('series').filter(m),
-    vids=talks.concat(episodes).filter(x=>m(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),
+    vids=talks.concat(ofType('short'),episodes).filter(x=>m(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),
     art=ofType('blog').concat(ofType('paper')).filter(m),bks=ofType('book').filter(m);
   if(!(sch.length+ser.length+vids.length+art.length+bks.length))return `<div class="empty">Nothing matches “${esc(q)}” in this snapshot.<br><a href="${Y}/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">Search on yaqeeninstitute.org</a></div>`;
   const more=(k,n,sh)=>n>sh?`<div style="padding:8px 20px 0"><button class="btn line" data-smore="${k}" style="width:100%">Show ${Math.min(15,n-sh)} more · ${n-sh} left</button></div>`:'';
@@ -684,7 +688,10 @@ function renderExploreGrid(){
 
 /* ---------- reels ---------- */
 let _reels;
-function reelItems(){if(_reels)return _reels;return _reels=talks.filter(t=>t.yt).slice(0,18)}   // reels are khutbahs and lectures only
+function reelItems(){if(_reels)return _reels;
+  const sh=ofType('short').filter(x=>x.yt),tk=talks.filter(t=>t.yt).slice(0,24),out=[];
+  sh.forEach((x,i)=>{out.push(x);if(i%4===3&&tk[(i-3)/4])out.push(tk[(i-3)/4])});
+  return _reels=out.length?out:tk}   // reels: Yaqeen's vertical Shorts first, with a khutbah or lecture every fourth
 const REEL_STOP=8;
 let reelIO;const vis=new Set();
 function renderReels(){
@@ -713,7 +720,7 @@ function syncReels(){
 }
 /* Explore viewer: tap a video tile and keep scrolling through the grid like Instagram, videos play as they come into view */
 let xOpen=false,xIO,xItems=[],xN=0;
-const isVid=it=>it&&(it.type==='episode'||it.type==='khutbah'||it.type==='lecture')&&it.yt;
+const isVid=it=>it&&(it.type==='episode'||it.type==='khutbah'||it.type==='lecture'||it.type==='short')&&it.yt;
 // every kind of tile gets a full-screen card; videos play, everything else shows its image and an in-app action
 function xCard(it,i){
   if(isVid(it))return reelCard(it,i);
@@ -746,14 +753,14 @@ function openX(id){
 function closeX(){if(!xOpen)return;xOpen=false;const xv=document.getElementById('xview');xv.classList.add('hidden');xv.inert=true;if(xIO)xIO.disconnect();document.getElementById('xlist').innerHTML='';syncReels()}
 function ytCmd(f,func){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*')}catch(e){}}
 function reelCard(it,i){
-  const v=it.type==='khutbah'||it.type==='lecture'||it.type==='episode';
+  const sh=it.type==='short',v=it.type==='khutbah'||it.type==='lecture'||it.type==='episode'||sh;
   const hook=it.d?it.d:(v?it.t:it.t);
   const vid=v&&it.yt;
-  return `<section class="reel${vid?' isvid':''}" data-idx="${i}"${vid?` data-yt="${it.yt}"`:''}><div class="bg" style="--c:${colorOf(it.t)}">${vid?`<div class="bgblur" style="background-image:url(https://i.ytimg.com/vi/${it.yt}/mqdefault.jpg)"></div><div class="vid" data-vtap style="background-image:${ytCover(it.yt)}"></div>`:''}</div>
+  return `<section class="reel${vid?' isvid':''}${sh?' isshort':''}" data-idx="${i}"${vid?` data-yt="${it.yt}"`:''}><div class="bg" style="--c:${colorOf(it.t)}">${vid?`<div class="bgblur" style="background-image:url(https://i.ytimg.com/vi/${it.yt}/mqdefault.jpg)"></div><div class="vid" data-vtap style="background-image:${ytCover(it.yt)}"></div>`:''}</div>
    <div class="side"><button data-save="${it.id}" class="${isSaved(it.id)?'on':''}">${I.bm}<span>Save</span></button>${vid&&!RM?`<button data-sound aria-pressed="${soundOn}" aria-label="${soundOn?'Mute':'Unmute'} video">${soundOn?I.sound:I.mute}<span>${soundOn?'Sound on':'Muted'}</span></button>`:''}<button data-share="${it.id}">${I.share}<span>Share</span></button><button data-next>${I.down}<span>Next</span></button></div>
    <span class="kind" style="color:#FFB866;margin-bottom:10px">${KIND[it.type]}${it.topic?' · '+esc(TOPIC_SHORT[it.topic]||it.topic):''}</span>
-   ${v?`${it.a?`<div class="who">${avatar(it.a.split(',')[0])}${esc(it.a.split(',')[0])}<span style="font-weight:500;color:#9DB0C9;margin-left:2px">· ${fmtDate(it.date)}</span></div>`:''}<p class="vtitle">${esc(it.t)}</p>`:`<p class="quote">${esc(hook.length>200?hook.slice(0,197)+'…':hook)}</p>${it.a?`<div class="who">${avatar(it.a.split(',')[0])}${esc(it.a.split(',')[0])}</div>`:''}<div class="rtitle">${esc(it.t)}</div>`}
-   ${vid?`<button class="deeper" data-open="${it.id}"><div><b>Watch the full ${KIND[it.type].toLowerCase()}</b></div><span class="go">Watch</span></button>`
+   ${v?`${(it.a||sh)?`<div class="who">${avatar((it.a||'Yaqeen Institute').split(',')[0])}${esc((it.a||'Yaqeen Institute').split(',')[0])}<span style="font-weight:500;color:#9DB0C9;margin-left:2px">· ${fmtDate(it.date)}</span></div>`:''}<p class="vtitle">${esc(it.t)}</p>`:`<p class="quote">${esc(hook.length>200?hook.slice(0,197)+'…':hook)}</p>${it.a?`<div class="who">${avatar(it.a.split(',')[0])}${esc(it.a.split(',')[0])}</div>`:''}<div class="rtitle">${esc(it.t)}</div>`}
+   ${sh?'':vid?`<button class="deeper" data-open="${it.id}"><div><b>Watch the full ${KIND[it.type].toLowerCase()}</b></div><span class="go">Watch</span></button>`
    :`<a class="deeper" href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}"><div><b>Go deeper</b><span>${v?'Full '+KIND[it.type].toLowerCase():KIND[it.type]} on Yaqeen</span></div><span class="go">${ACTION[it.type][0].split(' ')[0]}</span></a>`}
   </section>`;
 }
