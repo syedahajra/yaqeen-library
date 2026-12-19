@@ -707,7 +707,7 @@ function renderExploreGrid(){
 /* ---------- reels ---------- */
 let _reels;
 function reelItems(){if(_reels)return _reels;
-  const sh=ofType('short').filter(x=>x.yt),tk=talks.filter(t=>t.yt).slice(0,24),out=[];
+  const sh=ofType('short').filter(x=>x.yt).slice(0,300),tk=talks.filter(t=>t.yt).slice(0,24),out=[];
   sh.forEach((x,i)=>{out.push(x);if(i%4===3&&tk[(i-3)/4])out.push(tk[(i-3)/4])});
   return _reels=out.length?out:tk}   // reels: Yaqeen's vertical Shorts first, with a khutbah or lecture every fourth
 const REEL_STOP=8;

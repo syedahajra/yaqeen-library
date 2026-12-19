@@ -312,7 +312,7 @@ def shorts():
             import html
             t, a = split_short(html.unescape(m.group(2)))
             seen[m.group(1)] = dict(yt=m.group(1), t=t, a=a, date=m.group(3))
-    out = sorted(seen.values(), key=lambda x: x['date'], reverse=True)[:150]
+    out = sorted(seen.values(), key=lambda x: x['date'], reverse=True)[:2000]
     for x in out:
         x['u'] = 'https://www.youtube.com/shorts/' + x['yt']
     return out
