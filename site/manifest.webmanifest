@@ -1,0 +1,16 @@
+{
+  "name": "Yaqeen Library",
+  "short_name": "Yaqeen Library",
+  "description": "A personal phone app for browsing Yaqeen Institute's series, khutbahs, lectures, papers, infographics and free eBooks. Not an official Yaqeen app.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#002E5D",
+  "theme_color": "#002E5D",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
