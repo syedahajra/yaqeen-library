@@ -1177,7 +1177,7 @@ addEventListener('online',syncReels);addEventListener('offline',syncReels);
 (function(){const sh=document.getElementById('sheet');let y0=null;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});
   sh.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>80)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('sheet').classList.contains('on')){closeSheet();return}if(xOpen){closeX();return}closeSheet();closePage()}});
-fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();const t0=(location.hash||'').slice(1)||sessionStorage.getItem('yq.tab');if(['explore','reels','library'].includes(t0))go(t0);else renderHome()})
+fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();const t0=(location.hash||'').slice(1)||sessionStorage.getItem('yq.tab')||'reels';if(['home','explore','reels','library'].includes(t0))go(t0);else go('reels')})
  .catch(e=>{document.getElementById('home').innerHTML='<div class="empty">Could not load content. Run a local server (see README).</div>'});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['home','explore','reels','library'].includes(t)&&t!==cur)go(t)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
