@@ -258,8 +258,11 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .page.on{transform:none}
 .pagehead{position:relative;color:#fff;padding:12px 20px 24px;overflow:hidden}
 .pagehead .cover{position:absolute;inset:0;border-radius:0}
+.pagehead .cover.thumb::after{background:linear-gradient(180deg,rgba(0,20,45,.45) 0,rgba(0,20,45,.55) 40%,rgba(0,20,45,.95) 100%)}
+.pagehead .btnrow .btn.icon{padding:0 14px;flex:none}
 .pagehead>*{position:relative;z-index:1}
 .pagehead .lead{margin-top:14px}.pagehead .lead+h1{margin-top:14px}
+.pagehead .pstats{margin-top:12px;font-size:12.5px;color:#C3D1E3}
 .pagehead h1{font-size:28px;line-height:1.1;margin:70px 0 8px;font-weight:800}
 .pagehead p{margin:0 0 14px;color:#D2DDEA;font-size:14px;line-height:1.45}
 .xview{position:absolute;inset:0;z-index:35;background:#071426;color:#fff}
@@ -456,7 +459,7 @@ function resumeCard(it){
   return `<div class="recentw"><div class="jb"><button class="jcv" data-open="${it.id}" aria-label="${esc(it.t)}">${cov(it,xs,`<span class="kind">${esc(meta)}</span>`)}</button><div class="jbody"><div class="rt">${esc(it.t)}</div><div class="rm">${esc(meta)}${by}</div>${pct?`<div class="pbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i style="width:${pct}%"></i></div>`:''}<button class="jgo" ${attr}>${ic}${esc(label)}</button></div></div><button class="rx" data-unrecent="${it.id}" aria-label="Remove ${esc(it.t)} from Jump back in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 function scholarRail(){const l=scholars.filter(x=>x.img).sort((a,b)=>b.n-a.n).slice(0,16);
   return `<div class="rail" style="gap:12px">${l.map(x=>`<button class="sch" data-scholar="${esc(x.t)}">${avatar(x.t,`width:72px;height:72px;background:${colorOf(x.t)};color:#fff;font-size:20px`)}<span class="nm">${esc(x.t)}</span><span class="sp">${esc((x.role||'').replace(/, Yaqeen Institute$/,'')||x.n+' works')}</span></button>`).join('')}</div>`}
-function blogCard(it){return `<button class="card sq" data-open="${it.id}">${cov(it,'',`<span class="kind">Blog · ${fmtDate(it.date)}</span>`)}<div class="cn">${esc(it.t)}</div><div class="cm">${esc(it.a)}</div></button>`}
+function blogCard(it){return `<button class="card sq" data-open="${it.id}">${cov(it,'',`<span class="kind">${KIND[it.type]}${it.date?' · '+fmtDate(it.date):''}</span>`)}<div class="cn">${esc(it.t)}</div><div class="cm">${esc(it.a)}</div></button>`}
 function bookCard(it){return `<button class="book" data-open="${it.id}">${cov(it,'--ss:70px',`<span class="free">FREE</span>${it.img?'':`<span class="bt">${esc(short(it.t))}</span>`}`)}<div class="cm" style="font-size:12px;color:var(--mute2);margin-top:7px;line-height:1.3">${esc(it.a.split(',')[0])}</div></button>`}
 function igCard(it){return `<button class="ig" data-open="${it.id}"><div class="cover"><span class="bars"><i></i><i></i><i></i><i></i></span><div class="ct">${esc(it.t)}</div></div><div class="cm" style="font-size:12px;color:var(--mute2);margin-top:7px">${esc(TOPIC_SHORT[it.topic]||it.topic)}</div></button>`}
 function readCard(it){return `<button class="read" data-open="${it.id}"><span class="kind" style="color:var(--brand)">${esc(TOPIC_SHORT[it.topic]||it.topic)}</span><div class="rt">${esc(it.t)}</div><div class="rd">${esc(it.d)}</div><div class="ra">${esc(it.a)}</div></button>`}
@@ -651,7 +654,7 @@ function reelCard(it,i){
   const v=it.type==='khutbah'||it.type==='lecture'||it.type==='episode';
   const hook=it.d?it.d:(v?it.t:it.t);
   const vid=v&&it.yt;
-  return `<section class="reel" data-idx="${i}"${vid?` data-yt="${it.yt}"`:''}><div class="bg" style="--c:${colorOf(it.t)}">${vid?`<div class="vid" style="background-image:url(https://i.ytimg.com/vi/${it.yt}/mqdefault.jpg)"></div>`:''}</div>
+  return `<section class="reel" data-idx="${i}"${vid?` data-yt="${it.yt}"`:''}><div class="bg" style="--c:${colorOf(it.t)}">${vid?`<div class="vid" style="background-image:${ytCover(it.yt)}"></div>`:''}</div>
    <div class="side"><button data-save="${it.id}" class="${isSaved(it.id)?'on':''}">${I.bm}<span>Save</span></button>${vid&&!RM?`<button data-sound aria-pressed="${soundOn}" aria-label="${soundOn?'Mute':'Unmute'} video">${soundOn?I.sound:I.mute}<span>${soundOn?'Sound on':'Muted'}</span></button>`:''}<button data-share="${it.id}">${I.share}<span>Share</span></button><button data-next>${I.down}<span>Next</span></button></div>
    <span class="kind" style="color:#FFB866;margin-bottom:10px">${KIND[it.type]}${it.topic?' · '+esc(TOPIC_SHORT[it.topic]||it.topic):''}</span>
    <p class="quote">${v?'“'+esc(it.t)+'”':esc(hook.length>200?hook.slice(0,197)+'…':hook)}</p>
@@ -670,7 +673,7 @@ function renderLibrary(){
   const el=document.getElementById('library');
   let body='';
   if(libTab==='Reading'){const r=recent.map(id=>byId[id]).filter(Boolean);
-    body=r.length?`<div class="list" style="padding-top:4px">${r.map(readingRow).join('')}</div>`:`<div class="empty">Nothing in progress. Open a video or a book and it shows up here.</div>`}
+    body=r.length?`<div class="list" style="padding-top:4px">${r.map(readingRow).join('')}</div>`:`<div class="empty" style="padding-bottom:0">Nothing in progress yet. Anything you open shows up here with your place saved.</div>${section('Start with a quick read',`<div class="rail loose">${ofType('blog').slice(0,6).map(blogCard).join('')}</div>`,{cls:'tight'})}${section('Most watched',`<div class="rail">${rowSeries(SERIES_ROWS.find(x=>x.k==='watched')).slice(0,6).map((x,i)=>seriesCard(x,'card',i>1)).join('')}</div>`,{cls:'tight'})}${section('Free eBooks',`<div class="rail">${ofType('book').slice(0,8).map(bookCard).join('')}</div>`,{cls:'tight'})}`}
   if(libTab==='Series')body=`${seriesChips()}<div style="padding:8px 16px 0"><label class="search">${I.search}<input id="ssq" type="search" placeholder="Search ${ofType('series').length} series" autocomplete="off" aria-label="Search series"></label></div><div class="sgrid" id="sglist">${seriesGrid('')}</div>`;
   if(libTab==='Scholars')body=`<div style="padding:4px 16px 8px"><label class="search">${I.search}<input id="sq" type="search" placeholder="Search ${scholars.length} scholars" autocomplete="off" aria-label="Search scholars"></label></div><div class="list" id="slist">${scholarRows('')}</div>`;
   if(libTab==='Articles'){moreList=papersFor('');body=`<div style="padding:4px 16px 8px"><label class="search">${I.search}<input id="psq" type="search" placeholder="Search ${ofType('paper').length+ofType('blog').length} papers and blogs" autocomplete="off" aria-label="Search papers and blogs"></label></div><div class="list" id="morelist">${paperRows()}</div>`}
@@ -707,7 +710,7 @@ function openPage(html,push){const p=document.getElementById('page');if(push&&p.
   p.innerHTML=html;p.scrollTop=0;p.classList.add('on');p.setAttribute('aria-hidden','false');p.inert=false;syncHero()}
 function closePage(){const p=document.getElementById('page');pageStack=[];p.classList.remove('on');p.setAttribute('aria-hidden','true');p.inert=true;syncHero()}
 function backPage(){if(!pageStack.length){closePage();return}const [h,st]=pageStack.pop();const p=document.getElementById('page');p.innerHTML=h;p.scrollTop=st}
-function pageHead(title,sub,colorKey,actions='',lead=''){return `<div class="pagehead">${cov({t:colorKey},'--ss:150px')}<button class="iconbtn" data-back aria-label="Back" style="margin-top:4px">${I.back}</button>${lead}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}${actions}</div>`}
+function pageHead(title,sub,colorKey,actions='',lead='',art=null){return `<div class="pagehead">${cov(art||{t:colorKey},'--ss:150px')}<button class="iconbtn" data-back aria-label="Back" style="margin-top:4px">${I.back}</button>${lead}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}${actions}</div>`}
 function openMore(key){
   let title,list,sub='';
   if(key==='series'){title='All series';list=ofType('series')}
@@ -721,10 +724,19 @@ function openMore(key){
   moreList=list;openPage(pageHead(title,sub,title)+`<div class="list" id="morelist" style="padding-top:14px">${rowsHTML(list,PAGE)}</div>`);
 }
 function openScholar(name){
-  const s=scholars.find(x=>x.t===name);const last=name.split(' ').slice(-1)[0];
-  const list=items.filter(i=>i.a&&i.a.includes(name.replace(/^(Dr|Sh)\.\s+/,'')));
-  openPage(pageHead(name,s?s.role:'',name,`<div class="btnrow"><button class="btn primary" data-follow="${esc(name)}">${follows.includes(name)?'Following':'Follow'}</button>${s?`<a class="btn ghost" href="${s.u}" target="_blank" rel="noopener">All ${s.n.toLocaleString()} works</a>`:''}</div>`,`<div class="lead">${avatar(name,'width:84px;height:84px;font-size:26px;background:'+colorOf(name)+';color:#fff;border:3px solid rgba(255,255,255,.85)')}</div>`)+
-    (list.length?`<div class="grouph">In this snapshot</div><div class="list" style="padding-top:0">${list.map(rowItem).join('')}</div>`:`<div class="empty">No pieces by ${esc(last)} in this snapshot yet. Their full list is on Yaqeen.</div>`));
+  const s=scholars.find(x=>x.t===name),bare=name.replace(/^(Dr|Sh|Imam|Ust|Ustadh|Ustadha)\.?\s+/,'');
+  const by=i=>i.a&&i.a.includes(bare);
+  const ser=items.filter(i=>i.type==='series'&&(by(i)||(i.pres&&i.pres.includes(bare)))),
+        talk=items.filter(i=>(i.type==='khutbah'||i.type==='lecture')&&by(i)),
+        vids=episodes.filter(by).filter(e=>e.yt).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,14),
+        read=items.filter(i=>isArt(i)&&by(i)),books=items.filter(i=>i.type==='book'&&by(i));
+  const rail=(t,l,card,cls='rail',more)=>l.length?section(t,`<div class="${cls}" style="align-items:flex-start">${l.map(card).join('')}</div>`,{cls:'tight'}):'';
+  const n1=(n,o,m)=>n&&`${n} ${n===1?o:m}`,stats=[n1(ser.length,'series','series'),n1(talk.length,'khutbah or lecture','khutbahs & lectures'),n1(read.length,'article','articles')].filter(Boolean).join(' · ');
+  const others=scholars.filter(x=>x.img&&x.t!==name).sort((a,b)=>b.n-a.n).slice(0,14);
+  const have=ser.length+talk.length+vids.length+read.length+books.length;
+  openPage(pageHead(name,(s?s.role.replace(/, Yaqeen Institute$/,''):'')+(s?` · ${s.n.toLocaleString()} works on Yaqeen`:''),name,`<div class="btnrow"><button class="btn primary" data-follow="${esc(name)}">${follows.includes(name)?'Following':'Follow'}</button>${s?`<a class="btn ghost" href="${s.u}" target="_blank" rel="noopener" data-track="">All works on Yaqeen</a>`:''}</div>${stats?`<div class="pstats">${esc(stats)}</div>`:''}`,`<div class="lead">${avatar(name,'width:112px;height:112px;font-size:32px;background:'+colorOf(name)+';color:#fff;border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(0,0,0,.35)')}</div>`)+
+    (have?rail('Series',ser,x=>seriesCard(x,'card'))+rail('Latest videos',vids,e=>talkCompact(byId['episode:'+slug(e.u)]||e),'rail compact')+rail('Khutbahs &amp; lectures',talk.slice(0,14),talkCompact,'rail compact')+rail('Writing',read.slice(0,14),blogCard,'rail loose')+rail('Free eBooks',books,bookCard):`<div class="empty">No pieces by ${esc(bare)} in this snapshot yet. Their full list is on Yaqeen.</div>`)+
+    section('More scholars',`<div class="rail" style="gap:12px">${others.map(x=>`<button class="sch" data-scholar="${esc(x.t)}">${avatar(x.t,`width:72px;height:72px;background:${colorOf(x.t)};color:#fff;font-size:20px`)}<span class="nm">${esc(x.t)}</span><span class="sp">${esc((x.role||'').replace(/, Yaqeen Institute$/,'')||x.n+' works')}</span></button>`).join('')}</div>`,{cls:'band'})+'<div style="height:24px"></div>',true);
 }
 
 /* ---------- series page ---------- */
@@ -733,8 +745,9 @@ function epRow(e){const it=byId['episode:'+slug(e.u)];
 function epList(it,n){const eps=it.eps;return eps.slice(0,n).map(epRow).join('')+(eps.length>n?`<button class="btn line" data-moreeps="${it.id}" data-n="${n}" style="margin-top:6px">Show ${Math.min(30,eps.length-n)} more · ${eps.length-n} left</button>`:'')}
 function openSeries(it){
   const eps=it.eps,total=it.n||eps.length;
-  const act=`<div class="btnrow"><a class="btn primary" href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}">${I.ext}All on Yaqeen</a><button class="btn ghost" data-save="${it.id}">${I.bm}<span>${isSaved(it.id)?'Saved':'Save'}</span></button></div>`;
-  openPage(pageHead(short(it.t),(it.d||'').replace(/A new episode.*$/,'').trim(),it.t,act)+
+  const all=eps.length>=total,pool=eps.filter(e=>e.yt),pick=pool.length?(all?pool[pool.length-1]:pool[0]):null,pid=pick&&byId['episode:'+slug(pick.u)];
+  const act=`<div class="btnrow">${pid?`<button class="btn primary" data-open="${pid.id}">${I.play.replace('<svg','<svg fill="currentColor"')}${all?'Play from the start':'Play latest'}</button>`:`<a class="btn primary" href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}">${I.ext}All on Yaqeen</a>`}<button class="btn ghost" data-save="${it.id}">${I.bm}<span>${isSaved(it.id)?'Saved':'Save'}</span></button>${pid?`<a class="btn ghost icon" href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}" aria-label="Open ${esc(it.t)} on Yaqeen">${I.ext}</a>`:''}</div>`;
+  openPage(pageHead(short(it.t),(it.d||'').replace(/A new episode.*$/,'').trim(),it.t,act,'',it)+
    `<div class="grouph">${eps.length}${total>eps.length?' of '+total:''} episodes, newest first</div><div class="list" id="eplist" style="padding-top:0">${epList(it,30)}</div><div class="note" style="padding:0 20px 24px">Tap an episode to play it here. Episodes without a play icon open on yaqeeninstitute.org.</div>`,true);
   markOpened(it.id);
 }
