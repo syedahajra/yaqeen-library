@@ -77,12 +77,13 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
 .btn.line{background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
 .btn.blue{background:var(--brand);color:#fff}
-.section{padding:22px 0 4px}
-.sechead{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 10px}
+:root{--gut:20px;--gap:10px;--sec:26px}   /* three spacing levels: page gutter, card gap within a row, gap between sections */
+.section{padding:var(--sec) 0 4px}.section.major{padding-top:38px}.section.tight{padding-top:18px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;padding:0 var(--gut) 12px}
 .sechead h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
 .sechead button{font-size:13px;font-weight:700;color:var(--brand)}
 .sub{padding:0 20px;margin:-6px 0 10px;color:var(--mute2);font-size:13px}
-.rail{display:flex;gap:12px;overflow-x:auto;padding:0 20px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail{display:flex;gap:var(--gap);overflow-x:auto;padding:0 var(--gut) 6px;scroll-padding-left:var(--gut);align-items:flex-start;scroll-snap-type:x mandatory;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail>*{scroll-snap-align:start;flex:none}
 .card{width:150px;text-align:left}
@@ -96,6 +97,8 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .sgrid .card.sr{width:auto}.sgrid .card.sr .cover{height:auto;aspect-ratio:16/9;padding:8px 10px}.sgrid .card.sr .ct{font-size:13px}.sgrid .card.sr .kind{font-size:9px}
 .wide .cover{height:152px}
 .talk .cover{height:150px;width:240px}
+.card.talk{width:240px}
+.card.sq{width:168px}.card.sq .cover{width:168px;height:168px}
 .play{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;position:absolute!important;left:12px;top:12px}
 .play svg{width:14px;height:14px;fill:var(--navy)}
 .book{width:118px}
@@ -120,6 +123,31 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .rowx{display:flex;align-items:center}.rowx .row{flex:1;min-width:0}
 .rx2{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--mute2)}.rx2 svg{width:20px;height:20px}
 .pbar{height:4px;border-radius:2px;background:var(--tint);margin-top:7px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--orange)}
+/* Jump back in: large, personal */
+.jb{width:290px;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left}
+.jb .jcv{display:block;width:100%;text-align:left}.jb .cover{height:auto;aspect-ratio:16/9;border-radius:0;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end}
+.jb .jbody{padding:11px 14px 14px}.jb .rt{font-weight:700;font-size:15px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jb .rm{font-size:12.5px;color:var(--mute2);margin:4px 0 0}.jb .pbar{height:5px;margin:10px 0 0}
+.jb .jgo{margin-top:12px;height:40px;width:100%;border-radius:999px;background:var(--orange);color:var(--navy);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+.jb .jgo svg{width:16px;height:16px}
+.jb .rx{top:2px;right:2px}.jb .rx svg{background:rgba(0,0,0,.45);border-color:transparent;color:#fff;box-shadow:none}
+/* Most watched: oversized numerals */
+.nmw{position:relative;display:flex;align-items:flex-end;padding-left:58px;min-height:128px}
+.nmw.n2{padding-left:104px}
+.nmw .num{position:absolute;left:0;bottom:-6px;font-size:168px;line-height:.78;font-weight:900;letter-spacing:-.07em;color:#C9D7EA;-webkit-text-stroke:2px var(--brand);paint-order:stroke fill;pointer-events:none;user-select:none;font-variant-numeric:lining-nums}
+.nmw.n2 .num{letter-spacing:-.12em}
+.nmw .card{position:relative;width:212px;margin-left:-8px;box-shadow:-6px 0 14px rgba(0,30,70,.28);border-radius:12px}
+.nmw .card .cover{border-radius:12px}
+/* New khutbahs & lectures: compact */
+.rail.compact{gap:8px}.card.cp{width:176px}.card.cp .cover{height:99px;padding:8px;width:176px;border-radius:10px}
+.card.cp .play{width:26px;height:26px}.card.cp .cn{font-size:12.5px;margin-top:6px}.card.cp .cm{font-size:11.5px;margin-top:3px}
+/* Quick reads: roomy squares */
+.rail.loose{gap:14px}.card.sq .cn{font-size:14.5px;line-height:1.3;margin-top:11px;-webkit-line-clamp:3}.card.sq .cm{margin-top:5px;font-size:12.5px}
+/* Explore by scholar */
+.section.band{background:#fff;border-block:1px solid var(--line);margin-top:var(--sec);padding:20px 0 16px}
+.sch{width:92px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sch .nm{min-height:30px;font-size:12.5px;font-weight:700;line-height:1.2;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sch .sp{font-size:11px;color:var(--mute2);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .recentw{position:relative;flex:none}
 .rx{position:absolute;top:-7px;right:-5px;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
 .rx svg{width:22px;height:22px;padding:4px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,46,93,.15)}
@@ -411,12 +439,24 @@ function toggleSave(id){saved=isSaved(id)?saved.filter(x=>x!==id):[id,...saved];
 function markOpened(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent)}
 
 /* ---------- covers & cards ---------- */
-function cov(it,extra='',inner='',lazy=false){const yt=it.yt||it.cv;const lz=lazy&&yt&&!it.img;const th=it.img?`background-image:url(${esc(it.img)});background-size:cover;background-position:top center;`:yt?`background-image:${ytCover(yt)};background-size:cover;background-position:center;`:'';return `<div class="cover${it.img?' bookimg':yt?' thumb':''}"${lz?` data-bgimg="${esc(ytCover(yt))}"`:''} style="${lz?'background-size:cover;background-position:center;':th}--c:${colorOf(it.t)};--sp:${hash(it.t)%100}% ${hash(it.t+'y')%100}%;${extra}">${inner}</div>`}
+function cov(it,extra='',inner='',lazy=false){const aimg=isArt(it)?(it.img||''):'';const yt=it.yt||it.cv;const lz=lazy&&yt&&!it.img&&!aimg;const th=(it.img||aimg)?`background-image:url(${esc(it.img||aimg)});background-size:cover;background-position:top center;`:yt?`background-image:${ytCover(yt)};background-size:cover;background-position:center;`:'';return `<div class="cover${aimg?' thumb':it.img?' bookimg':yt?' thumb':''}"${lz?` data-bgimg="${esc(ytCover(yt))}"`:''} style="${lz?'background-size:cover;background-position:center;':th}--c:${colorOf(it.t)};--sp:${hash(it.t)%100}% ${hash(it.t+'y')%100}%;${extra}">${inner}</div>`}
 const short=t=>t.replace(/\s*[—|:]\s.*$/,'').replace(/\s*\(Seasons? [^)]*\)/,'');
 function seriesCard(it,cls='card',lazy=false,cap=''){return `<button class="${cls} sr" data-open="${it.id}">${cov(it,'',`<span class="kind">${it.n?it.n+' episodes':'Series'}</span><div class="ct">${esc(short(it.t))}</div>`,lazy)}${cap?`<div class="cm">${esc(cap)}</div>`:''}</button>`}
 // covers outside the first screen load their thumbnail only when scrolled into view (the All series rail has 100+ cards)
 function lazyBg(root){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.backgroundImage=e.target.dataset.bgimg;e.target.removeAttribute('data-bgimg');io.unobserve(e.target)}}));root.querySelectorAll('[data-bgimg]').forEach(el=>io.observe(el))}
 function talkCard(it){return `<button class="card talk" data-open="${it.id}">${cov(it,'',`<span class="play">${I.play}</span><span class="kind">${KIND[it.type]} · ${fmtDate(it.date)}</span>`)}<div class="cn">${esc(it.t)}</div><div class="cm">${esc(it.a)}</div></button>`}
+function numberedRow(l){return `<div class="rail" style="padding-bottom:14px">${l.slice(0,10).map((x,i)=>`<div class="nmw${i>8?' n2':''}"><span class="num" aria-hidden="true">${i+1}</span>${seriesCard(x,'card',i>2).replace('<button','<button aria-label="Number '+(i+1)+': '+esc(x.t)+'"')}</div>`).join('')}</div>`}
+function talkCompact(it){return `<button class="card cp" data-open="${it.id}">${cov(it,'',`<span class="play">${I.play}</span>`)}<div class="cn">${esc(it.t)}</div><div class="cm">${esc((it.a||'').split(',')[0])} · ${fmtDate(it.date)}</div></button>`}
+function resumeCard(it){
+  let pct=0,label='Watch',ic=I.play,attr=`data-open="${it.id}"`,meta=KIND[it.type],xs='';
+  if(it.type==='book'){const rp=store.get('read',{})[it.id]||{};pct=rp.p&&rp.n?Math.round(rp.p/rp.n*100):0;if(it.pdf){attr=`data-read="${it.id}"`;label=rp.p?'Continue · p. '+rp.p:'Read';ic=I.book}meta='Free eBook'+(rp.p?` · p. ${rp.p} of ${rp.n}`:'');xs='background-size:contain;background-repeat:no-repeat;background-position:center;background-color:var(--navy);'}
+  else if(isArt(it)){pct=paperPos(it.id);attr=`data-readp="${it.id}"`;label=pct?'Continue · '+pct+'%':'Read';ic=I.book;meta=KIND[it.type]+(pct?' · '+pct+'% read':'')}
+  else if(it.type==='series')label='Open series';
+  const by=it.a&&!it.n?` · ${esc(it.a.split(',')[0])}`:'';
+  return `<div class="recentw"><div class="jb"><button class="jcv" data-open="${it.id}" aria-label="${esc(it.t)}">${cov(it,xs,`<span class="kind">${esc(meta)}</span>`)}</button><div class="jbody"><div class="rt">${esc(it.t)}</div><div class="rm">${esc(meta)}${by}</div>${pct?`<div class="pbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i style="width:${pct}%"></i></div>`:''}<button class="jgo" ${attr}>${ic}${esc(label)}</button></div></div><button class="rx" data-unrecent="${it.id}" aria-label="Remove ${esc(it.t)} from Jump back in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
+function scholarRail(){const l=scholars.filter(x=>x.img).sort((a,b)=>b.n-a.n).slice(0,16);
+  return `<div class="rail" style="gap:12px">${l.map(x=>`<button class="sch" data-scholar="${esc(x.t)}">${avatar(x.t,`width:72px;height:72px;background:${colorOf(x.t)};color:#fff;font-size:20px`)}<span class="nm">${esc(x.t)}</span><span class="sp">${esc((x.role||'').replace(/, Yaqeen Institute$/,'')||x.n+' works')}</span></button>`).join('')}</div>`}
+function blogCard(it){return `<button class="card sq" data-open="${it.id}">${cov(it,'',`<span class="kind">Blog · ${fmtDate(it.date)}</span>`)}<div class="cn">${esc(it.t)}</div><div class="cm">${esc(it.a)}</div></button>`}
 function bookCard(it){return `<button class="book" data-open="${it.id}">${cov(it,'--ss:70px',`<span class="free">FREE</span>${it.img?'':`<span class="bt">${esc(short(it.t))}</span>`}`)}<div class="cm" style="font-size:12px;color:var(--mute2);margin-top:7px;line-height:1.3">${esc(it.a.split(',')[0])}</div></button>`}
 function igCard(it){return `<button class="ig" data-open="${it.id}"><div class="cover"><span class="bars"><i></i><i></i><i></i><i></i></span><div class="ct">${esc(it.t)}</div></div><div class="cm" style="font-size:12px;color:var(--mute2);margin-top:7px">${esc(TOPIC_SHORT[it.topic]||it.topic)}</div></button>`}
 function readCard(it){return `<button class="read" data-open="${it.id}"><span class="kind" style="color:var(--brand)">${esc(TOPIC_SHORT[it.topic]||it.topic)}</span><div class="rt">${esc(it.t)}</div><div class="rd">${esc(it.d)}</div><div class="ra">${esc(it.a)}</div></button>`}
@@ -428,7 +468,7 @@ const imgByName=()=>imgByName.m||(imgByName.m=new Map(scholars.filter(s=>s.img).
 // avatar: photo from Yaqeen's profile data when we have one, initials underneath as the fallback
 function avatar(name,style=''){const img=imgByName().get(normName(name));return `<span class="av" style="${style}">${esc(initials(name))}${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`}
 const initials=n=>n.replace(/^(Dr|Sh|Imam|Ust|Shaykh|Ustadh)\.?\s+/i,'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-function section(title,body,opts={}){return `<div class="section"><div class="sechead"><h2>${title}</h2>${opts.more?`<button data-more="${opts.more}">See all</button>`:''}</div>${opts.sub?`<div class="sub">${opts.sub}</div>`:''}${body}</div>`}
+function section(title,body,opts={}){return `<div class="section${opts.cls?' '+opts.cls:''}"><div class="sechead"><h2>${title}</h2>${opts.more?`<button data-more="${opts.more}">See all</button>`:''}</div>${opts.sub?`<div class="sub">${opts.sub}</div>`:''}${body}</div>`}
 
 /* ---------- home ---------- */
 /* ---------- series rows (Netflix-style) ----------
@@ -515,12 +555,15 @@ function renderHome(){
   const listen=[pod,...talks.filter(t=>t.type==='lecture').slice(0,6)].filter(Boolean);
   document.getElementById('home').innerHTML=`
   <div class="hero" id="hero">${heroInner()}</div>
-  ${rec.length?section('Jump back in',`<div class="rail">${rec.map(it=>`<div class="recentw"><button class="recent" data-open="${it.id}">${cov(it,'--ss:44px')}<div><div class="rt">${esc(it.t)}</div><div class="rm">${KIND[it.type]}${it.type==='book'&&readPos(it.id)?' · p. '+readPos(it.id):''}</div></div></button><button class="rx" data-unrecent="${it.id}" aria-label="Remove ${esc(it.t)} from Jump back in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>`):''}
+  ${rec.length?section('Jump back in',`<div class="rail" style="gap:12px">${rec.map(resumeCard).join('')}</div>`,{cls:'tight'}):''}
   <button class="clubcard" data-club><span class="ic">${I.book}</span><div><b>Book Club</b><span>One book, a chapter or two a week</span></div></button>
-  ${homeRow('watched')}
+  ${section('Most watched',numberedRow(rowSeries(SERIES_ROWS.find(x=>x.k==='watched'))),{more:'row:watched',cls:'major'})}
   ${homeRow('ongoing')}
-  ${section('New khutbahs &amp; lectures',`<div class="rail">${talks.slice(0,12).map(talkCard).join('')}</div>`,{more:'talks'})}
-  ${['prophet','after','heart','quran','real','omar'].map(homeRow).join('')}
+  ${section('New khutbahs &amp; lectures',`<div class="rail compact">${talks.slice(0,14).map(talkCompact).join('')}</div>`,{more:'talks',cls:'tight'})}
+  ${['prophet','after'].map(homeRow).join('')}
+  ${ofType('blog').length?section('Quick reads',`<div class="rail loose" style="align-items:flex-start">${ofType('blog').slice(0,10).map(blogCard).join('')}</div>`,{more:'reads',cls:'major'}):''}
+  ${['heart','quran','real','omar'].map(homeRow).join('')}
+  ${section('Explore by scholar',scholarRail(),{more:'scholars',cls:'band'})}
   ${section(`All series (${allSeries.length})`,`<div class="rail">${allSeries.map(s=>seriesCard(s,'card',true)).join('')}</div>`,{more:'series'})}
   ${section('Reels',`<div class="rail">${reelItems().slice(0,6).map((it,i)=>`<button class="card" data-reel="${i}" style="width:118px">${cov(it,'height:190px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end',`${(it.type==='khutbah'||it.type==='lecture')?`<span class="play" style="width:30px;height:30px">${I.play}</span>`:''}<span class="kind" style="font-size:9px;margin-bottom:4px">${KIND[it.type]}</span><div class="ct" style="font-size:13px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(it.t)}</div>`)}</button>`).join('')}</div>`)}
   ${section('Listen',`<div class="rail">${listen.map(it=>it.type==='series'?seriesCard(it,'card wide'):talkCard(it)).join('')}</div>`)}
@@ -669,6 +712,8 @@ function openMore(key){
   let title,list,sub='';
   if(key==='series'){title='All series';list=ofType('series')}
   else if(key==='talks'){title='Khutbahs & lectures';list=talks;sub='Newest first'}
+  else if(key==='scholars'){libTab='Scholars';closePage();go('library');return}
+  else if(key==='reads'){title='Quick reads';list=ofType('blog');sub='Newest blog posts first'}
   else if(key==='infographics'){title='Infographics';list=ofType('infographic')}
   else if(key==='books'){title='Free eBooks';list=ofType('book');sub='Every Yaqeen book is free to download'}
   else if(key.startsWith('row:')){const r=SERIES_ROWS.find(x=>x.k===key.slice(4));title=r.t;list=rowSeries(r);sub=r.sub||(list.length+' series')}

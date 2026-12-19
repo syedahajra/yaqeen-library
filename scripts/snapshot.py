@@ -151,6 +151,9 @@ def load_cache():
     for sc in old.get('scholars', []):
         if sc.get('img'):
             IMG_CACHE[sc['u']] = sc['img']
+    for a in old.get('papers', []) + old.get('blogs', []):
+        if a.get('img'):
+            IMG_CACHE[a['u']] = a['img']
     for e in eps:
         if e.get('yt') or e.get('d'):
             CACHE[e['u']] = {k: e[k] for k in ('yt', 'd', 'tags') if k in e}
@@ -272,6 +275,25 @@ def scholar_img(sc):
     return sc
 
 
+def article_img(a):
+    """The cover image each paper / blog page declares in its og:image tag (owner-approved exception to
+    'no HTML scraping', 19 Dec 2026). Only the URL is stored, resized to 480px by Yaqeen's image host."""
+    if a['u'] in IMG_CACHE:
+        a['img'] = IMG_CACHE[a['u']]
+        return a
+    if QUICK:
+        return a
+    html = get(a['u'])
+    polite()
+    m = re.search(r'property="og:image"\s+content="([^"]+)"', html or '')
+    if m:
+        img = m.group(1).replace('&amp;', '&')
+        if img.startswith('https://i.yaqeeninstitute.org/'):
+            img = re.sub(r'([?&])w=\d+', r'\1w=480', img)
+            a['img'] = img
+    return a
+
+
 def scholars():
     txt = get(Y + '/llms-scholars.txt')
     out = [dict(t=m.group(1), u=m.group(2), role=m.group(3) or '', n=int(m.group(4).replace(',', '')))
@@ -309,6 +331,10 @@ def main():
         papers=papers(), blogs=blogs(), books=books(), scholars=scholars(),
         infographics=[dict(t=t, u=f'{Y}/infographics/{s}', topic=tp) for t, s, tp in INFOGRAPHICS],
     )
+    with ThreadPoolExecutor(WORKERS) as ex:
+        data['papers'] = list(ex.map(article_img, data['papers']))
+        data['blogs'] = list(ex.map(article_img, data['blogs']))
+    print(f"  article images: {sum(1 for a in data['papers'] + data['blogs'] if a.get('img'))} of {len(data['papers']) + len(data['blogs'])}", file=sys.stderr)
     data['khutbahs'] = talks('khutbahs', 'Khutbah')
     data['lectures'] = talks('lecture', 'Lecture')
     data['series'] = series()
