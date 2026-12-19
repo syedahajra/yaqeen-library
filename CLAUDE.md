@@ -24,7 +24,7 @@ It is a personal prototype and not affiliated with Yaqeen Institute. Keep the fo
 - Tabs: **Home, Explore, Reels, Library**.
   - **Home:** a hero (newest series), Jump back in, Book Club card, Popular series, New khutbahs & lectures, Reels rail, Infographics, Free eBooks, a mental health row and Listen.
   - **Explore:** an Instagram-style 3-column mixed grid, with search and topic chips.
-  - **Reels:** a full-screen vertical swipe feed. After 8 items, show the "Want something longer?" stop screen (PROPOSED) that pushes people towards series.
+  - **Reels:** a full-screen vertical swipe feed, endless like Instagram (owner removed the "Want something longer?" stop screen on 19 Dec 2026). Sound is on by default (remembered in `yq.sound`), the next video is preloaded, tap pauses, double-tap saves with a heart, a progress bar runs along the bottom, and a Follow button sits beside the speaker.
   - **Library:** segments for Series, Scholars (Follow), Clubs and Saved.
 - **Book Club** is a real Yaqeen feature (yaqeeninstitute.org/bookclub):
   - one book over a few weeks, 1–2 chapters a week
