@@ -706,8 +706,9 @@ function renderExploreGrid(){
 
 /* ---------- reels ---------- */
 let _reels;
-function reelItems(){if(_reels)return _reels;
-  const sh=ofType('short').filter(x=>x.yt).slice(0,300),tk=talks.filter(t=>t.yt).slice(0,24),out=[];
+function reelItems(fresh){if(_reels&&!fresh)return _reels;
+  const sd=(Date.now()%233279)+1,pick=(l,n)=>fresh?shuffleSeed(l,sd).slice(0,n):l.slice(0,n);   // first open: newest first. Pull down: a fresh shuffle of all Shorts
+  const sh=pick(ofType('short').filter(x=>x.yt),300),tk=pick(talks.filter(t=>t.yt),24),out=[];
   sh.forEach((x,i)=>{out.push(x);if(i%4===3&&tk[(i-3)/4])out.push(tk[(i-3)/4])});
   return _reels=out.length?out:tk}   // reels: Yaqeen's vertical Shorts first, with a khutbah or lecture every fourth
 const REEL_STOP=8;
@@ -720,6 +721,10 @@ function renderReels(){
   reelIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));syncReels()},{root:document.getElementById('reels'),threshold:.6});
   document.querySelectorAll('#reels .reel[data-yt]').forEach(r=>reelIO.observe(r));
 }
+// pull down on the first reel for a fresh shuffle (like Explore)
+(function(){const el=document.getElementById('reels');let y0=null;
+  el.addEventListener('touchstart',e=>{y0=el.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  el.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>90){reelItems(true);renderReels();el.scrollTop=0;toast('Fresh reels');syncReels()}y0=null},{passive:true})})();
 // play the visible reel's video muted (start of the full video), remove it as soon as it leaves view, a sheet opens or the tab changes
 let soundOn=store.get('sound',true);
 function mkFrame(r,play){
