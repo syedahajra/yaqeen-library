@@ -46,7 +46,7 @@ Then open `http://localhost:8000` in a browser at phone size (the app column is 
 
 ## 2. Screens and tabs
 
-The app has four bottom tabs: **Home, Explore, Reels, Library**. Everything else opens on top of them as a full-screen viewer, a page or a bottom sheet. The URL hash (`#home`, `#explore`, `#reels`, `#library`) and the session remember the current tab on reload. **First open lands on Reels** (last commit, "Open on Reels by default"), not Home.
+The app has four bottom tabs: **Home, Explore, Reels, Library**. Everything else opens on top of them as a full-screen viewer, a page or a bottom sheet. A **first-time visitor lands on Home**. After that the app remembers the last tab used on that device (`yq.tab` in `localStorage`) and reopens there, so someone who lives in Reels reopens on Reels. A link with a hash (`#home`, `#explore`, `#reels`, `#library`) overrides the remembered tab.
 
 ### Tabs
 
@@ -83,7 +83,7 @@ How to get there: bottom tab, or the search icon on the Home hero.
 
 #### Reels — `09-reels.png`
 How to get there: bottom tab (the bottom bar turns dark `#0B1B30` on this tab), or a card in Home's Reels row.
-- Full-screen vertical swipe feed, endless. It leads with Yaqeen's YouTube **Shorts** (the newest 300), with a khutbah or lecture after every fourth Short (24 talks used).
+- Full-screen vertical swipe feed, endless. It leads with Yaqeen's YouTube **Shorts** (the newest 300), with a khutbah or lecture after every fourth Short (24 talks used). **Pull down** on the first reel (90px or more) for a fresh shuffle of all Shorts ("Fresh reels" toast); the first open is always newest first.
 - Video plays automatically when a card is mostly in view (60%), pauses and is removed when it leaves; the next card is preloaded. Sound is on by default (remembered as `yq.sound`).
 - Gestures and buttons: **tap** to pause/play; **double-tap** to save (a heart appears); right-hand buttons **Save, Sound on/Muted, Share**; the speaker name opens that scholar's page; **Follow** beside the speaker (only shown when the speaker is in the scholars list); a thin **progress bar** runs along the bottom. Khutbahs and lectures also get a "Watch the full khutbah/lecture" button. Shorts do not.
 
@@ -110,26 +110,29 @@ How to get there: bottom tab. A scrolling segmented control has **seven** segmen
 | **"See all" list page** | Title, subtitle and a list (40 at a time) for a row, topic, talks, reads, books, etc. | "See all" on a Home row | — (not captured) |
 | **Explore viewer** | Full-screen cards for every kind of tile: video plays like a reel; books show the cover and **Read it free**; articles show their image and **Read here**; series show **Open**. Save and Share on each. Back arrow returns to the grid. | Tap a non-series tile in Explore | `08-explore-viewer.png` |
 | **Book reader** (PROPOSED) | PDF.js reader: title, "Page N of M", progress bar, zoom −/+ (100–250%), **Save offline**. Fetches Yaqeen's PDF live; resumes at your last page. | "Read here" on a free eBook | `22-book-reader.png` |
-| **Paper / blog text reader** (PROPOSED) | Clean serif article, footnotes as tappable popups, text-size A− / A+ (85–150%), progress %, **Open on Yaqeen**. Fetches the page's `.md` live. | "Read here" on a paper or blog | `20-paper-reader.png` |
+| **Paper / blog text reader** (PROPOSED) | Clean serif article, footnotes as tappable popups, text-size A− / A+ (85–150%), progress %, **Save offline**, and an **Original** link to Yaqeen. Fetches the page's `.md` live unless you saved it offline. | "Read here" on a paper or blog | `20-paper-reader.png` |
 
 *Screenshot notes:* screenshot 24 was taken with test state set in the browser (a recently opened book and blog) so that Jump back in had something to show; screenshot 23 has one article saved for the same reason. The others used a fresh, empty browser profile. Screenshot 09 (Reels) was taken in headless Chrome; see section 8 about two things worth checking on a real phone.
 
 ---
 
+### Offline mode — `25-offline-home.png`, `26-offline-paper-reader.png`, `27-offline-reels.png`, `28-offline-library-saved.png`
+When the phone has no connection: a peach banner reads "You're offline. Saved books and articles still open."; Home swaps the hero for an **Available offline** list (saved books and articles); cards that need the network are dimmed and show "Needs internet" when tapped; the Reels tab says it needs a connection; and Library → Saved lists the offline items first. This is PROPOSED and not yet labelled in the app. It was tested in Chrome with the network switched off.
+
 ## 3. Key user flows
 
 **Flow A — First open, nothing in mind**
-1. App opens on **Reels** (dark nav). A Yaqeen Short starts playing with sound.
-2. Swipe up for the next; double-tap to save one; tap the speaker's name to see their page, or tap **Follow**.
-3. Tap **Home** for the Netflix-style rows. The hero previews a famous series; tap **Watch** to play its first available episode, or the title to open the series page.
-4. Scroll the rows (Most watched, Ongoing, New khutbahs & lectures …) and tap any card.
+1. App opens on **Home**. The hero previews a featured series; tap **Watch** to play its first available episode, or the title to open the series page.
+2. Scroll the Netflix-style rows (Most watched, Ongoing, New khutbahs & lectures …) and tap any card.
+3. For something quicker, tap **Reels** (dark nav). A Yaqeen Short starts playing with sound. Swipe up for the next; double-tap to save one; tap the speaker's name to see their page, or tap **Follow**. Pull down on the first reel for a fresh shuffle.
+4. Next time the app opens on whichever tab was used last.
 
 **Flow B — Finding something to read**
 *(The brief you gave mentioned "before bed". The owner's decision in `CLAUDE.md` is that this is **not** a bedtime or night-time app, and the code has no bedtime mode. This is the closest real flow.)*
 1. Home → **Quick reads** (newest blog posts), or Library → **Articles**.
 2. In Articles, search, switch between Papers and Blogs, and pick a topic chip (for example Faith, Psychology & Mental Health).
 3. Tap an article → item sheet with description → **Read here**.
-4. The text reader opens. Change the text size with A− / A+. Close it; your place is saved (`yq.pread`).
+4. The text reader opens. Change the text size with A− / A+. Optionally tap **Save offline** to keep the article for reading without internet. Close it; your place is saved (`yq.pread`).
 5. The article now appears in **Jump back in** (Home) and **Library → Reading**, with "% read".
 
 **Flow C — Reading a free eBook**
@@ -305,6 +308,7 @@ Shorts are not in Yaqeen's indexes; they are an owner-approved extra source. Blo
 | `yq.qrecent` | Recent searches |
 | Session storage `yq.tab` | Current tab |
 | Cache `yq-books` | Optional offline book copies (only when you tap Save offline) |
+| Cache `yq-papers` | Optional offline article text (only when you tap Save offline in the article reader) |
 | Cache `yq-v1` | App shell and snapshot |
 
 ---
@@ -317,7 +321,7 @@ Shorts are not in Yaqeen's indexes; they are an owner-approved extra source. Blo
 |---|---|
 | **Reels now lead with Yaqeen's YouTube Shorts** (full-screen vertical, muted→sound-on, loops) instead of only khutbah/lecture clips. Shorts also appear in Explore (a Shorts chip and the For you mix) and in search. Seed grew from 60 (per CLAUDE.md) to 1,471 Shorts (commit `1862e70`); Reels use the newest 300. | Yaqeen's Shorts aren't in its indexes; the owner approved YouTube's Shorts feed plus their own inventory as a source. |
 | **Reels became Instagram-style:** fills the screen, preloads the next video, sound on by default, double-tap to save, Follow beside the speaker, progress bar. The "Want something longer?" stop screen and the Next button were removed. | Owner decision, 19 Dec 2026: the feed should be endless like Instagram. |
-| **App opens on Reels by default** (and remembers your tab on reload). | Latest commit; no reason written. |
+| **App opens on Home for new visitors, then remembers the last tab used** (it briefly opened on Reels for everyone). | Owner wanted Reels first for themselves only; there are no accounts, so the app remembers the last tab per device. |
 | **Explore rebuilt:** endless feed, search with recent and suggested searches, grouped results, cleaner grid, full-screen viewer for every item type. Added Shorts chip. | Commit `418ed0b` and `a3375a4`. Supports the "easy, low-effort, like Instagram" goal. |
 | **Series page:** tapping a series lists its episodes and plays them in place; hero shows a "Play from the start / Play latest" button. | Next-task 2 in `CLAUDE.md`. |
 | **Scholar pages** with follow and rails. | Commit `733b25a`. |
@@ -347,10 +351,10 @@ The first-commit file already had the four tabs, Jump back in, a Reels tab with 
 - **Video progress is not tracked**, so Jump back in has progress bars only for eBooks, papers and blogs.
 - **Watch Club** is a description only.
 - **Book Club** is a link to Yaqeen's page plus a how-it-works summary; no real club features (no schedule, no discussion).
-- **Offline:** the shell and snapshot open offline, but videos, article text and book pages need a connection, except books you saved with Save offline.
+- **Offline:** the shell and snapshot open offline, and books and articles you saved with Save offline can be read (see the Offline mode section). Videos, Reels, thumbnails, and any book or article you did not save need a connection. The app detects offline from the browser's online/offline signal, so a Wi-Fi connection with no real internet may not trigger offline mode.
 - **Snapshot freshness:** content is a daily snapshot (generated 19 Dec 2026). 16 of 2,044 listed episodes have no YouTube ID and open on Yaqeen instead. Series without a cover image or video get a generated cover.
 - **Scholars** without a photo show initials on a colour.
-- **Reels uses only the newest 300 Shorts** and 24 talks, though the snapshot holds 1,471 Shorts.
+- **Reels shows 300 Shorts and 24 talks at a time**, though the snapshot holds 1,471 Shorts. On first open these are the newest; pulling down on the first reel draws a random 300.
 - **Dead code:** the `REEL_STOP` constant (from the removed stop screen) is still declared in `index.html` but no longer used.
 
 ### Things to check on a real phone
@@ -392,6 +396,10 @@ Saved in [`screenshots/`](screenshots/) at 390×844 (retina 780×1688 PNGs), tak
 | `15-library-clubs.png` | Library → Clubs |
 | `16-library-reading-empty.png` | Library → Reading (empty state) |
 | `23-library-saved.png` | Library → Saved |
+| `25-offline-home.png` | Home while offline (banner, Available offline) |
+| `26-offline-paper-reader.png` | Saved article reading offline |
+| `27-offline-reels.png` | Reels while offline |
+| `28-offline-library-saved.png` | Library → Saved while offline |
 | `17-series-page.png` | Series page |
 | `18-item-sheet-episode-player.png` | Item sheet with episode player |
 | `19-scholar-page.png` | Scholar page |
