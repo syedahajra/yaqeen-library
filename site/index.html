@@ -369,17 +369,29 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
 .rfoot button svg{width:20px;height:20px}
 .rfoot .zl{min-width:48px;text-align:center;font-weight:700;font-size:13px;color:var(--mute)}
 .rfoot .sp{flex:1}
+.rfoot button,.rfoot a{white-space:nowrap}
+.preader .rfoot button,.preader .rfoot a{padding:0 9px;font-size:13px}.preader .rfoot .zl{min-width:40px}
 .rfoot [aria-pressed=true]{background:var(--tint);color:var(--brand)}
 /* accessibility */
 :focus-visible{outline:3px solid #FF9900;outline-offset:2px}
 .search input:focus-visible{outline:0}
 .search:focus-within{outline:3px solid #FF9900;outline-offset:2px}
 .sheet:focus{outline:0}
+/* offline mode */
+.offbar{position:absolute;top:0;left:0;right:0;height:28px;z-index:30;background:#FFE7CC;color:#8A4B00;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 12px;text-align:center}
+.offbar[hidden]{display:none}
+#app.offline .screen{top:28px}
+.needsnet{opacity:.4;filter:grayscale(.6)}
+.offtop{background:var(--navy);color:#fff;padding:26px 20px 26px}
+.offtop .logo{margin-bottom:22px}.offtop h1{margin:0 0 8px;font-size:28px;font-weight:800}.offtop p{margin:0;color:#C9D6E6;font-size:14px;line-height:1.45}
+#app.offline #reels .reel{display:none}
+#app.offline #reels::before{content:"Reels need an internet connection.";display:block;padding:140px 30px;text-align:center;color:#9DB0C9;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div id="app">
+  <div id="offbar" class="offbar" role="status" hidden></div>
   <main id="home" class="screen"></main>
   <main id="explore" class="screen hidden"></main>
   <main id="reels" class="screen hidden"></main>
@@ -416,7 +428,8 @@ nav.tabs.dark button{color:#7D91AD}nav.tabs.dark button.on{color:#fff}
       <span class="zl" id="pfs" aria-live="polite">100%</span>
       <button data-pr="bigger" aria-label="Larger text"><span style="font-weight:700;font-size:20px">A</span></button>
       <span class="sp"></span>
-      <a id="pext" class="rext" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;font-size:13px;padding:0 12px">Open on Yaqeen</a>
+      <button data-pr="offline" id="poffline" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Save offline</span></button>
+      <a id="pext" class="rext" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;font-size:13px" aria-label="Open on Yaqeen">Original</a>
     </div>
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -486,6 +499,34 @@ let saved=store.get('saved',[]),recent=store.get('recent',[]),follows=store.get(
 const isSaved=id=>saved.includes(id);
 function toggleSave(id){saved=isSaved(id)?saved.filter(x=>x!==id):[id,...saved];store.set('saved',saved);toast(isSaved(id)?'Saved to your library':'Removed from saved');refreshSaves();}
 function markOpened(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent)}
+
+/* ---------- offline ----------
+   Works offline: the app shell and snapshot (service worker), eBooks and articles you tapped Save offline on
+   (Cache yq-books, yq-papers), and everything kept in localStorage. Videos, thumbnails and unsaved text need a connection. */
+const isOff=()=>navigator.onLine===false;
+const offIds=new Set();
+const normUrl=u=>{try{return new URL(u).href}catch(e){return u}};
+async function loadOff(){offIds.clear();if(!('caches' in window))return;
+  try{const [b,p]=await Promise.all([caches.open('yq-books').then(c=>c.keys()),caches.open('yq-papers').then(c=>c.keys())]);
+    const bu=new Set(b.map(r=>normUrl(r.url))),pu=new Set(p.map(r=>normUrl(r.url)));
+    items.forEach(it=>{if(it.type==='book'&&it.pdf&&bu.has(normUrl(it.pdf)))offIds.add(it.id);else if(isArt(it)&&pu.has(normUrl(it.u+'.md')))offIds.add(it.id)})}catch(e){}}
+const offAvail=it=>!!it&&(it.type==='series'||offIds.has(it.id));
+const needsNet=d=>d.reel!==undefined?true:d.open?!offAvail(byId[d.open]):(d.read||d.readp)?!offIds.has(d.read||d.readp):false;
+let markT=0;
+function markNet(){if(!isOff())return;document.querySelectorAll('#app [data-open],#app [data-reel],#app [data-read],#app [data-readp]').forEach(el=>{
+  if(el.closest('.offtop'))return;el.classList.toggle('needsnet',needsNet(el.dataset))})}
+// the app column is clipped, never scrolled: a #hash that matches a screen id (or a focus) must not nudge it
+document.getElementById('app').addEventListener('scroll',e=>{e.currentTarget.scrollTop=0});
+new MutationObserver(()=>{if(isOff()){clearTimeout(markT);markT=setTimeout(markNet,60)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+function netChange(){const off=isOff(),b=document.getElementById('offbar');
+  document.getElementById('app').classList.toggle('offline',off);
+  b.hidden=!off;b.textContent=off?"You're offline. Saved books and articles still open.":'';
+  if(!off)document.querySelectorAll('.needsnet').forEach(e=>e.classList.remove('needsnet'));
+  if(cur==='home')renderHome();else if(cur==='library')renderLibrary();
+  markNet();syncReels()}
+function offlineTop(){const l=[...offIds].map(id=>byId[id]).filter(Boolean);
+  return `<div class="offtop"><div class="logo">${STAR_SVG}YAQEEN</div><h1>You're offline</h1><p>Books and articles you saved for offline still open. Everything else needs a connection.</p></div>`+
+  section('Available offline',l.length?`<div class="list" style="padding-top:0">${l.map(rowItem).join('')}</div>`:`<div class="empty">Nothing saved for offline yet. While you're online, open a free eBook or an article and tap <b>Save offline</b>.</div>`,{cls:'tight'})}
 
 /* ---------- covers & cards ---------- */
 function cov(it,extra='',inner='',lazy=false){const aimg=isArt(it)?(it.img||''):'';const yt=it.yt||it.cv;const lz=lazy&&yt&&!it.img&&!aimg;const th=(it.img||aimg)?`background-image:url(${esc(it.img||aimg)});background-size:cover;background-position:top center;`:yt?`background-image:${ytCover(yt)};background-size:cover;background-position:center;`:'';return `<div class="cover${aimg?' thumb':it.img?' bookimg':yt?' thumb':''}"${lz?` data-bgimg="${esc(ytCover(yt))}"`:''} style="${lz?'background-size:cover;background-position:center;':th}--c:${colorOf(it.t)};--sp:${hash(it.t)%100}% ${hash(it.t+'y')%100}%;${extra}">${inner}</div>`}
@@ -603,7 +644,7 @@ function renderHome(){
   const pod=items.find(i=>i.type==='series'&&/DoubleTake/.test(i.t));
   const listen=[pod,...talks.filter(t=>t.type==='lecture').slice(0,6)].filter(Boolean);
   document.getElementById('home').innerHTML=`
-  <div class="hero" id="hero">${heroInner()}</div>
+  ${isOff()?offlineTop():`<div class="hero" id="hero">${heroInner()}</div>`}
   ${rec.length?section('Jump back in',`<div class="rail" style="gap:12px">${rec.map(resumeCard).join('')}</div>`,{cls:'tight'}):''}
   <button class="clubcard" data-club><span class="ic">${I.book}</span><div><b>Book Club</b><span>One book, a chapter or two a week</span></div></button>
   ${section('Most watched',numberedRow(rowSeries(SERIES_ROWS.find(x=>x.k==='watched'))),{more:'row:watched',cls:'major'})}
@@ -852,7 +893,8 @@ function renderLibrary(){
   if(libTab==='Infographics')body=`<div class="sgrid igrid">${ofType('infographic').map(igCard).join('')}</div>`;
   if(libTab==='Clubs')body=clubsHTML();
   if(libTab==='Saved'){const s=saved.map(id=>byId[id]).filter(Boolean);
-    body=`<div class="stats"><div class="stat"><b>${s.length}</b><span>Saved</span></div><div class="stat"><b>${recent.length}</b><span>Opened</span></div><div class="stat"><b>${follows.length}</b><span>Following</span></div></div>`+
+    const offl=[...offIds].map(id=>byId[id]).filter(Boolean);
+    body=(offl.length?`<div class="grouph">Available offline</div><div class="list" style="padding-top:0;padding-bottom:4px">${offl.map(rowItem).join('')}</div>`:'')+`<div class="stats"><div class="stat"><b>${s.length}</b><span>Saved</span></div><div class="stat"><b>${recent.length}</b><span>Opened</span></div><div class="stat"><b>${follows.length}</b><span>Following</span></div></div>`+
     (s.length?Object.keys(KIND).map(k=>{const g=s.filter(i=>i.type===k);return g.length?`<div class="grouph">${KIND[k]}${g.length>1&&k!=='series'?'s':k==='series'?'':''}</div><div class="list" style="padding-top:0;padding-bottom:4px">${g.map(rowItem).join('')}</div>`:''}).join(''):`<div class="empty">Tap Save on anything and it lands here, on this phone.</div>`);}
   el.innerHTML=`<div class="phead"><h1>Library</h1><div class="seg">${['Reading','Series','Scholars','Articles','Infographics','Clubs','Saved'].map(t=>`<button class="${t===libTab?'on':''}" aria-pressed="${t===libTab}" data-lib="${t}">${t}</button>`).join('')}</div></div>${body}<div style="height:20px"></div>`;
   const sg=el.querySelector('.seg'),on=sg&&sg.querySelector('.on');if(on)sg.scrollLeft=on.offsetLeft-(sg.clientWidth-on.offsetWidth)/2;
@@ -1027,8 +1069,8 @@ function zoomReader(dir){const k=ZOOMS.indexOf(R.zoom),n=Math.max(0,Math.min(ZOO
 async function toggleOffline(){
   if(!R.blob||!('caches' in window)){toast('Open a book first');return}
   const c=await caches.open('yq-books'),on=!!(await c.match(R.it.pdf));
-  if(on){await c.delete(R.it.pdf);setOffBtn(false);toast('Removed from this device')}
-  else{try{await c.put(R.it.pdf,new Response(R.blob,{headers:{'content-type':'application/pdf'}}));setOffBtn(true);toast('Saved for offline reading')}catch(e){toast('Not enough space to save')}}}
+  if(on){await c.delete(R.it.pdf);offIds.delete(R.it.id);setOffBtn(false);toast('Removed from this device')}
+  else{try{await c.put(R.it.pdf,new Response(R.blob,{headers:{'content-type':'application/pdf'}}));offIds.add(R.it.id);setOffBtn(true);toast('Saved for offline reading')}catch(e){toast('Not enough space to save')}}}
 function closeReader(){
   if(R.it&&R.els.length){clearTimeout(R.saveT);saveReadPos()}
   R.tok++;if(R.obs){R.obs.disconnect();R.obs=null}
@@ -1046,7 +1088,16 @@ let rResizeT;addEventListener('resize',()=>{clearTimeout(rResizeT);rResizeT=setT
 /* ---------- in-app paper reader (PROPOSED: Yaqeen publishes the paper as Markdown, the app shows it here) ----------
    The Markdown is fetched live from yaqeeninstitute.org when a paper is opened and rendered in memory.
    Nothing is stored in the repo, snapshot or Cache. Only your place (yq.pread) and text size (yq.pfs) are kept. */
-const P={it:null,tok:0,fn:{},t:0};
+const P={it:null,tok:0,fn:{},t:0,md:null};
+function setPOff(on){const b=document.getElementById('poffline');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Saved offline':'Save offline'}
+async function getMd(it){const url=it.u+'.md';
+  if('caches' in window){try{const c=await caches.open('yq-papers'),hit=await c.match(url);if(hit){const t=await hit.text();setPOff(true);return t}}catch(e){}}
+  setPOff(false);const r=await fetch(url,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}
+async function togglePaperOff(){
+  if(!P.it||!P.md||!('caches' in window)){toast('Wait for the article to load');return}
+  const c=await caches.open('yq-papers'),url=P.it.u+'.md',on=!!(await c.match(url));
+  if(on){await c.delete(url);offIds.delete(P.it.id);setPOff(false);toast('Removed from this device')}
+  else{try{await c.put(url,new Response(P.md,{headers:{'content-type':'text/markdown; charset=utf-8'}}));offIds.add(P.it.id);setPOff(true);toast('Saved for offline reading')}catch(e){toast('Not enough space to save')}}}
 const paperPos=id=>Math.round(((store.get('pread',{})[id]||{}).f||0)*100);
 const PFS=[.85,1,1.15,1.3,1.5];
 function inl(t){
@@ -1075,16 +1126,16 @@ function mdToHtml(md){
   return {title,meta,fn,html:out.join('')}}
 function openPaper(id){
   const it=byId[id];if(!isArt(it))return;
-  const tok=++P.tok;P.it=it;P.fn={};markOpened(id);closeSheet();
+  const tok=++P.tok;P.it=it;P.fn={};P.md=null;setPOff(false);markOpened(id);closeSheet();
   const rd=document.getElementById('preader'),sc=document.getElementById('pscroll');
   lastFocus=document.activeElement;document.getElementById('ptitle').textContent=it.t;document.getElementById('ppct').textContent=it.a||'';
   document.getElementById('pext').href=it.u;document.getElementById('pprog').style.width='0';document.getElementById('fnpop').classList.remove('on');
   applyPfs();sc.innerHTML='<div class="pstat">Loading the paper from Yaqeen…</div>';
   rd.inert=false;rd.setAttribute('aria-hidden','false');rd.classList.add('on');syncReels();
   document.querySelector('#preader [data-pr=close]').focus({preventScroll:true});
-  fetch(it.u+'.md',{mode:'cors',credentials:'omit'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(md=>{
+  getMd(it).then(md=>{
     if(tok!==P.tok)return;
-    const d=mdToHtml(md);P.fn=d.fn;
+    P.md=md;const d=mdToHtml(md);P.fn=d.fn;
     const notes=Object.keys(d.fn).length?`<hr><h3>Notes</h3><ol class="fnl">${Object.keys(d.fn).sort((a,b)=>a-b).map(n=>`<li value="${n}">${inl(d.fn[n].replace(/\[\^\d+\]/g,''))}</li>`).join('')}</ol>`:'';
     sc.innerHTML=`<article class="art"><h1>${esc(d.title||it.t)}</h1><div class="meta">${d.meta.map(esc).join(' · ')}</div>${d.html}${notes}<hr><p class="meta">From Yaqeen Institute for Islamic Research. <a href="${esc(it.u)}" target="_blank" rel="noopener">Read the original</a></p></article>`;
     const f=(store.get('pread',{})[id]||{}).f||0;sc.scrollTop=f*(sc.scrollHeight-sc.clientHeight);paperProg();
@@ -1106,6 +1157,7 @@ document.getElementById('preader').addEventListener('click',e=>{
   if(!e.target.closest('#fnpop'))document.getElementById('fnpop').classList.remove('on');
   const b=e.target.closest('[data-pr]');if(!b)return;const a=b.dataset.pr;
   if(a==='close')closePaper();
+  else if(a==='offline')togglePaperOff();
   else if(a==='bigger'||a==='smaller'){const sc=document.getElementById('pscroll'),max=sc.scrollHeight-sc.clientHeight,f=max>0?sc.scrollTop/max:0;store.set('pfs',Math.min(PFS.length-1,Math.max(0,store.get('pfs',1)+(a==='bigger'?1:-1))));applyPfs();sc.scrollTop=f*(sc.scrollHeight-sc.clientHeight)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('preader').classList.contains('on'))closePaper()});
 
@@ -1135,6 +1187,7 @@ document.getElementById('app').addEventListener('click',e=>{
       if(id&&!isSaved(id))toggleSave(id);return}
     vtapT=now;vtapTO=setTimeout(()=>{vtapT=0;const f=vt.querySelector('iframe');if(f){const pz=vt.classList.toggle('paused');ytCmd(f,pz?'pauseVideo':'playVideo')}},300);return}
   const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(isOff()&&needsNet(d)&&(d.open||d.read||d.readp||d.reel!==undefined)){toast('Needs internet');return}
   if(d.tab){go(d.tab);return}
   if(d.track){markOpened(d.track);return}
   if('herosound' in d){setHeroSound(!heroSound);toast(heroSound?'Sound on':'Sound off');return}
@@ -1177,12 +1230,12 @@ document.getElementById('app').addEventListener('click',e=>{
 });
 document.getElementById('scrim').addEventListener('click',closeSheet);
 document.getElementById('app').addEventListener('input',e=>{if(e.target.id==='sq')document.getElementById('slist').innerHTML=scholarRows(e.target.value.trim());if(e.target.id==='psq'){artQ=e.target.value.trim();artN=ART_PAGE;artRefresh()}if(e.target.id==='ssq')document.getElementById('sglist').innerHTML=seriesGrid(e.target.value.trim())});
-addEventListener('online',syncReels);addEventListener('offline',syncReels);
+addEventListener('online',netChange);addEventListener('offline',netChange);
 // swipe down on sheet grab to close
 (function(){const sh=document.getElementById('sheet');let y0=null;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});
   sh.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>80)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('sheet').classList.contains('on')){closeSheet();return}if(xOpen){closeX();return}closeSheet();closePage()}});
-fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();const t0=(location.hash||'').slice(1)||store.get('tab','home');if(['home','explore','reels','library'].includes(t0))go(t0);else go('home')})
+fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();loadOff().then(()=>{if(isOff())netChange();else if(cur==='library')renderLibrary()});const t0=(location.hash||'').slice(1)||store.get('tab','home');if(['home','explore','reels','library'].includes(t0))go(t0);else go('home')})
  .catch(e=>{document.getElementById('home').innerHTML='<div class="empty">Could not load content. Run a local server (see README).</div>'});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['home','explore','reels','library'].includes(t)&&t!==cur)go(t)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
