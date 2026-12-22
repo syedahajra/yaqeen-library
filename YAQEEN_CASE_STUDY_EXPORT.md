@@ -119,6 +119,9 @@ How to get there: bottom tab. A scrolling segmented control has **seven** segmen
 ### Offline mode — `25-offline-home.png`, `26-offline-paper-reader.png`, `27-offline-reels.png`, `28-offline-library-saved.png`
 When the phone has no connection: a peach banner reads "You're offline. Saved books and articles still open."; Home swaps the hero for an **Available offline** list (saved books and articles); cards that need the network are dimmed and show "Needs internet" when tapped; the Reels tab says it needs a connection; and Library → Saved lists the offline items first. This is PROPOSED and not yet labelled in the app. It was tested in Chrome with the network switched off.
 
+### Back button
+The phone's Back button (or swipe) closes the top layer first: an open sheet, then a series or scholar page, reader or Explore viewer. From Reels, Explore or Library it then goes to Home, and from Home it leaves the app. The on-screen ✕ and arrows do the same thing and stay in step with it. This was added after Back was found to leave the app from anywhere.
+
 ## 3. Key user flows
 
 **Flow A — First open, nothing in mind**

@@ -39,6 +39,9 @@ Rows differ in shape on purpose, like Netflix: Jump back in = large landscape re
 ## Offline mode (20 Dec 2026)
 When `navigator.onLine` is false the app shows a banner, replaces the Home hero with an **Available offline** list (eBooks and articles saved offline), dims anything that needs the network (videos, unsaved books and articles) and says "Needs internet" when tapped, and shows a message on Reels. Library → Saved also lists what is available offline. `offIds` is rebuilt from the two caches at startup. Videos and thumbnails are not cached.
 
+## System Back button (21 Dec 2026)
+Every overlay (item sheet, series/scholar page, book reader, article reader, Explore viewer) and every non-Home tab owns one browser-history entry (`pushLayer` / `dropLayer` / `popstate` in `site/index.html`). Back closes the top layer, then goes to Home, then leaves the app. History changes run through a queue because `history.back()` is asynchronous. Don't call `history.pushState` or `replaceState` directly; use these helpers.
+
 ## Design system
 - **Fonts:** Proxima Nova is Yaqeen's main font for almost everything, loaded from Adobe Typekit on their site. Use the stack `proxima-nova, Figtree, system-ui, sans-serif`, with Figtree from Google Fonts as the stand-in. **Source Serif** (Google: Source Serif 4) is only an accent, for reading-style text such as descriptions, book titles and quotes. Headings stay sans.
 - **Colours** (from Yaqeen's site CSS): brand `#004C9B`, navy `#002E5D`, primary-500 `#0052FF`, tint `#E6EDF5`, orange button `#FF8904` (accent `#FF9900`, dark `#DD821A`). Slates: `#0F172B`, `#1D293D`, `#45556C`, `#62748E`, `#90A1B9`. Background `#F3F6FA`. Use Yaqeen blues only, with no rainbow palettes. Cover palette: `#004C9B #002E5D #1C398E #0B5FB0 #1D293D #003EC4 #24507F #0F3F73`.

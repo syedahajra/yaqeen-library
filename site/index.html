@@ -828,11 +828,11 @@ function openX(id){
   xItems=egList;xN=Math.min(xItems.length,Math.max(egShown,k+12));
   const xv=document.getElementById('xview'),xl=document.getElementById('xlist');
   xl.innerHTML=xItems.slice(0,xN).map((it,i)=>xCard(it,1000+i)).join('');
-  xv.classList.remove('hidden');xv.inert=false;xOpen=true;
+  xv.classList.remove('hidden');xv.inert=false;xOpen=true;pushLayer('x');
   if(xIO)xIO.disconnect();xIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){vis.add(e.target);if(+e.target.dataset.idx-1000>=xN-4)xAppend()}else vis.delete(e.target)});syncReels()},{root:xl,threshold:.6});
   [...xl.children].forEach(r=>xIO.observe(r));
   xl.scrollTop=xl.children[k].offsetTop;return true}
-function closeX(){if(!xOpen)return;xOpen=false;const xv=document.getElementById('xview');xv.classList.add('hidden');xv.inert=true;if(xIO)xIO.disconnect();document.getElementById('xlist').innerHTML='';syncReels()}
+function closeX(){if(!xOpen)return;xOpen=false;dropLayer('x');const xv=document.getElementById('xview');xv.classList.add('hidden');xv.inert=true;if(xIO)xIO.disconnect();document.getElementById('xlist').innerHTML='';syncReels()}
 function ytCmd(f,func,args=[]){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(e){}}
 const hasSch=a=>{const n=(a||'').split(',')[0].trim();return !!n&&scholars.some(x=>x.t===n)};
 const folBtn=a=>{const n=(a||'').split(',')[0].trim();return n&&scholars.some(x=>x.t===n)?`<button class="fol${follows.includes(n)?' on':''}" data-follow="${esc(n)}">${follows.includes(n)?'Following':'Follow'}</button>`:''};
@@ -921,8 +921,8 @@ const PAGE=40;let moreList=[];
 function rowsHTML(list,n){return list.slice(0,n).map(rowItem).join('')+(list.length>n?`<button class="btn line" data-morerows="${n}" style="margin-top:6px">Show ${Math.min(PAGE,list.length-n)} more · ${list.length-n} left</button>`:'')}
 let pageStack=[];
 function openPage(html,push){const p=document.getElementById('page');if(push&&p.classList.contains('on'))pageStack.push([p.innerHTML,p.scrollTop]);else pageStack=[];
-  p.innerHTML=html;p.scrollTop=0;p.classList.add('on');p.setAttribute('aria-hidden','false');p.inert=false;syncReels()}
-function closePage(){const p=document.getElementById('page');pageStack=[];p.classList.remove('on');p.setAttribute('aria-hidden','true');p.inert=true;syncReels()}
+  p.innerHTML=html;p.scrollTop=0;p.classList.add('on');p.setAttribute('aria-hidden','false');p.inert=false;pushLayer('page');syncReels()}
+function closePage(){const p=document.getElementById('page'),was=p.classList.contains('on');pageStack=[];p.classList.remove('on');p.setAttribute('aria-hidden','true');p.inert=true;if(was)dropLayer('page');syncReels()}
 function backPage(){if(!pageStack.length){closePage();return}const [h,st]=pageStack.pop();const p=document.getElementById('page');p.innerHTML=h;p.scrollTop=st}
 function pageHead(title,sub,colorKey,actions='',lead='',art=null){return `<div class="pagehead">${cov(art||{t:colorKey},'--ss:150px')}<button class="iconbtn" data-back aria-label="Back" style="margin-top:4px">${I.back}</button>${lead}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}${actions}</div>`}
 function openMore(key){
@@ -981,9 +981,9 @@ function openItem(id){
    ${it.d?`<div class="desc">${esc(it.d)}</div>`:'<div style="height:16px"></div>'}
    <div class="btnrow">${rd?`<button class="btn primary" data-read="${it.id}">${I.book}${pg?'Continue reading · p. '+pg:'Read here'}</button>`:rp?`<button class="btn primary" data-readp="${it.id}">${I.book}${pp?'Continue reading · '+pp+'%':'Read here'}</button>`:`<a class="btn primary" href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}">${(I[icon]).replace('<svg','<svg fill="'+(icon==='play'?'currentColor':'none')+'"')}${label}</a>`}<button class="btn line" data-save="${it.id}">${I.bm}<span>${isSaved(it.id)?'Saved':'Save'}</span></button><button class="btn line" data-share="${it.id}" aria-label="Share" style="padding:0 14px">${I.share}</button></div>
    <div class="note">${rd?`<span class="prop">Proposed</span> In-app reader: Yaqeen offers this book as a free PDF, and the app opens it here straight from Yaqeen's site. <a href="${esc(it.pdf)}" target="_blank" rel="noopener" data-track="${it.id}" style="color:var(--brand);font-weight:700">Download the PDF</a> · <a href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}" style="color:var(--brand);font-weight:700">Open on Yaqeen</a>`:rp?`<span class="prop">Proposed</span> In-app reader: the text is fetched from Yaqeen's site when you open it and is not stored. Only your place is kept on this phone. <a href="${it.u}" target="_blank" rel="noopener" data-track="${it.id}" style="color:var(--brand);font-weight:700">Open on Yaqeen</a>`:`Opens on yaqeeninstitute.org.`}</div>`;
-  sh.scrollTop=0;lastFocus=document.activeElement;sh.inert=false;sh.setAttribute('aria-hidden','false');sh.classList.add('on');document.getElementById('scrim').classList.add('on');sh.focus({preventScroll:true});syncReels();
+  sh.scrollTop=0;lastFocus=document.activeElement;sh.inert=false;sh.setAttribute('aria-hidden','false');sh.classList.add('on');document.getElementById('scrim').classList.add('on');pushLayer('sheet');sh.focus({preventScroll:true});syncReels();
 }
-function closeSheet(){const sh=document.getElementById('sheet');const f=sh.querySelector('iframe');if(f)f.remove();const was=sh.classList.contains('on');sh.classList.remove('on');sh.inert=true;sh.setAttribute('aria-hidden','true');document.getElementById('scrim').classList.remove('on');
+function closeSheet(){const sh=document.getElementById('sheet');const f=sh.querySelector('iframe');if(f)f.remove();const was=sh.classList.contains('on');sh.classList.remove('on');sh.inert=true;sh.setAttribute('aria-hidden','true');document.getElementById('scrim').classList.remove('on');if(was)dropLayer('sheet');
   if(was&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;syncReels()}
 
 /* ---------- in-app book reader (PROPOSED: Yaqeen offers the PDFs, not a reader) ----------
@@ -1021,7 +1021,7 @@ async function openReader(id){
   document.getElementById('rpages').innerHTML='';document.getElementById('rtitle').textContent=it.t;
   document.getElementById('rzoom').textContent='100%';setOffBtn(false);rLabel();
   rStat('<div>Opening the book…</div><div class="bar"><i id="rbarfill"></i></div>');
-  const rd=document.getElementById('reader');lastFocus=document.activeElement;rd.inert=false;rd.setAttribute('aria-hidden','false');rd.classList.add('on');syncReels();
+  const rd=document.getElementById('reader');lastFocus=document.activeElement;rd.inert=false;rd.setAttribute('aria-hidden','false');rd.classList.add('on');pushLayer('reader');syncReels();
   document.querySelector('#reader [data-r=close]').focus({preventScroll:true});
   try{
     await loadPdfJs();
@@ -1078,7 +1078,7 @@ function closeReader(){
   if(R.doc){R.doc.destroy();R.doc=null}
   const rd=document.getElementById('reader');const was=rd.classList.contains('on');rd.classList.remove('on');rd.inert=true;rd.setAttribute('aria-hidden','true');
   R.pages=[];R.els=[];R.tops=[];R.blob=null;setTimeout(()=>{if(!rd.classList.contains('on'))document.getElementById('rpages').innerHTML=''},300);
-  if(was){syncReels();if(cur==='home')renderHome();else if(cur==='library'&&libTab==='Reading')renderLibrary()}
+  if(was){dropLayer('reader');syncReels();if(cur==='home')renderHome();else if(cur==='library'&&libTab==='Reading')renderLibrary()}
   if(was&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null}
 document.getElementById('reader').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const a=b.dataset.r;
   if(a==='close')closeReader();else if(a==='zin')zoomReader(1);else if(a==='zout')zoomReader(-1);else if(a==='offline')toggleOffline()});
@@ -1131,7 +1131,7 @@ function openPaper(id){
   lastFocus=document.activeElement;document.getElementById('ptitle').textContent=it.t;document.getElementById('ppct').textContent=it.a||'';
   document.getElementById('pext').href=it.u;document.getElementById('pprog').style.width='0';document.getElementById('fnpop').classList.remove('on');
   applyPfs();sc.innerHTML='<div class="pstat">Loading the paper from Yaqeen…</div>';
-  rd.inert=false;rd.setAttribute('aria-hidden','false');rd.classList.add('on');syncReels();
+  rd.inert=false;rd.setAttribute('aria-hidden','false');rd.classList.add('on');pushLayer('preader');syncReels();
   document.querySelector('#preader [data-pr=close]').focus({preventScroll:true});
   getMd(it).then(md=>{
     if(tok!==P.tok)return;
@@ -1145,7 +1145,7 @@ function paperProg(){const sc=document.getElementById('pscroll'),max=sc.scrollHe
   if(P.it&&sc.querySelector('.art')){clearTimeout(P.t);P.t=setTimeout(savePaperPos,400)}}
 function savePaperPos(){if(!P.it)return;const sc=document.getElementById('pscroll'),max=sc.scrollHeight-sc.clientHeight;if(max<=0||!sc.querySelector('.art'))return;const m=store.get('pread',{});m[P.it.id]={f:Math.min(1,sc.scrollTop/max)};store.set('pread',m)}
 function applyPfs(){const k=Math.min(PFS.length-1,Math.max(0,store.get('pfs',1)));document.getElementById('preader').style.setProperty('--fs',18*PFS[k]+'px');document.getElementById('pfs').textContent=Math.round(PFS[k]*100)+'%'}
-function closePaper(){const rd=document.getElementById('preader');if(!rd.classList.contains('on'))return;clearTimeout(P.t);savePaperPos();P.tok++;P.it=null;
+function closePaper(){const rd=document.getElementById('preader');if(!rd.classList.contains('on'))return;dropLayer('preader');clearTimeout(P.t);savePaperPos();P.tok++;P.it=null;
   rd.classList.remove('on');rd.inert=true;rd.setAttribute('aria-hidden','true');document.getElementById('fnpop').classList.remove('on');
   setTimeout(()=>{if(!rd.classList.contains('on'))document.getElementById('pscroll').innerHTML=''},300);
   syncReels();if(cur==='home')renderHome();else if(cur==='library'&&libTab==='Reading')renderLibrary();
@@ -1166,8 +1166,32 @@ let toastT;function toast(m){const t=document.getElementById('toast');t.textCont
 function refreshSaves(){document.querySelectorAll('[data-save]').forEach(b=>{const on=isSaved(b.dataset.save);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const s=b.querySelector('span');if(s&&!b.closest('.side'))s.textContent=on?'Saved':'Save'});if(libTab==='Saved'&&cur==='library')renderLibrary()}
 async function share(id){const it=byId[id];try{if(navigator.share){await navigator.share({title:it.t,url:it.u});return}}catch(e){return}
   try{await navigator.clipboard.writeText(it.u);toast('Link copied')}catch(e){toast(it.u)}}
+/* ---------- system Back ----------
+   Every overlay (sheet, page, readers, Explore viewer) and every non-Home tab owns one history entry, so the phone's Back
+   closes the top layer first, then returns to Home, then leaves the app. History changes are queued and run one at a time
+   (history.back() is asynchronous, so a push right after a back would otherwise land in the wrong place). */
+const layers=[],hq=[];let hbusy=false,hskip=0,hadopt=true;
+function hop(op){hq.push(op);hpump()}
+function hpump(){while(!hbusy&&hq.length){const op=hq.shift();
+  if(op==='push'){try{history.pushState({yq:1},'')}catch(e){}}
+  else if(op.startsWith('rep#')){try{history.replaceState(history.state,'','#'+op.slice(4))}catch(e){}}
+  else if(op==='back'){hbusy=true;hskip++;history.back();setTimeout(()=>{if(hbusy){hbusy=false;hskip=Math.max(0,hskip-1);hpump()}},500)}}}
+function pushLayer(n){if(layers.includes(n))return;layers.push(n);
+  if(hadopt&&history.state&&history.state.yq){hadopt=false;return}   // after a reload we are already on one of our own entries
+  hop('push')}
+function dropLayer(n){const i=layers.lastIndexOf(n);if(i<0)return;layers.splice(i,1);hop('back')}
+addEventListener('popstate',()=>{
+  if(hskip>0){hskip--;hbusy=false;hpump();return}
+  const n=layers.pop();
+  if(!n){if(cur!=='home')go('home');return}
+  if(n==='sheet')closeSheet();
+  else if(n==='page'){if(pageStack.length){backPage();pushLayer('page')}else closePage()}
+  else if(n==='reader')closeReader();
+  else if(n==='preader')closePaper();
+  else if(n==='x')closeX();
+  else if(n==='tab')go('home')});
 let cur='home';const rendered={};
-function go(tab){cur=tab;try{store.set('tab',tab);history.replaceState(null,'','#'+tab)}catch(e){}closeX();closePage();closeSheet();
+function go(tab){cur=tab;store.set('tab',tab);closeX();closePage();closeSheet();if(tab==='home')dropLayer('tab');else pushLayer('tab');hop('rep#'+tab);
   ['home','explore','reels','library'].forEach(t=>document.getElementById(t).classList.toggle('hidden',t!==tab));
   document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   document.getElementById('tabs').classList.toggle('dark',tab==='reels');
@@ -1235,9 +1259,9 @@ addEventListener('online',netChange);addEventListener('offline',netChange);
 (function(){const sh=document.getElementById('sheet');let y0=null;sh.addEventListener('touchstart',e=>{if(sh.scrollTop<=0)y0=e.touches[0].clientY},{passive:true});
   sh.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>80)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('sheet').classList.contains('on')){closeSheet();return}if(xOpen){closeX();return}closeSheet();closePage()}});
-fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();loadOff().then(()=>{if(isOff())netChange();else if(cur==='library')renderLibrary()});const t0=(location.hash||'').slice(1)||store.get('tab','home');if(['home','explore','reels','library'].includes(t0))go(t0);else go('home')})
+fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;SNAP_DATE=new Date(d.generated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});buildItems();loadOff().then(()=>{if(isOff())netChange();else if(cur==='library')renderLibrary()});const t0=(location.hash||'').slice(1)||store.get('tab','home');if(['home','explore','reels','library'].includes(t0))go(t0);else go('home');hadopt=false})
  .catch(e=>{document.getElementById('home').innerHTML='<div class="empty">Could not load content. Run a local server (see README).</div>'});
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['home','explore','reels','library'].includes(t)&&t!==cur)go(t)});
+addEventListener('hashchange',()=>{if(hbusy||hskip||hq.length)return;const t=location.hash.slice(1);if(['home','explore','reels','library'].includes(t)&&t!==cur)go(t)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
